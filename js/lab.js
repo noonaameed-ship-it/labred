@@ -1036,7 +1036,8 @@ function build3DT(){
     pk.forEach((m,i)=>{const r=routes[i],full=r.concat(r.slice().reverse()),f=((now/4600)+i/pk.length)%1;m.position.copy(full[Math.floor(f*(full.length-1))]);m.material.color.setHex(i%2?0xffc61a:0x7fb6ff)});
     pp.forEach((l,i)=>l.material.color.setHex(Math.sin(now/90+i*1.7)>-.2?0x2cff8a:0x0c4020));R.render(sc,cam);G.raf=requestAnimationFrame(loop)};
   G={R,ro,raf:0};G.raf=requestAnimationFrame(loop)}
-function build3D(){if(TP())return build3DT();
+const loadThree=()=>window.THREE?Promise.resolve():(window.__thr||(window.__thr=new Promise(r=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';x.onload=r;x.onerror=r;document.head.appendChild(x)})));
+function build3D(){if(!window.THREE&&!window.__thrTried){window.__thrTried=1;loadThree().then(build3D);return}if(TP())return build3DT();
   const box=$('#g3d');if(G){cancelAnimationFrame(G.raf);G.ro.disconnect();G.R.dispose();G.R.domElement.remove();G=null}
   if(!window.THREE){box.insertAdjacentHTML('beforeend','<p style="color:#fff;padding:20px">No se pudo cargar la vista 3D.</p>');return}
   const T=THREE,R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(R.domElement);

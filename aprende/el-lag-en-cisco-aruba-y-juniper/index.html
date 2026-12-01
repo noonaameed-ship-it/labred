@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El LAG en Cisco, Aruba y Juniper · Curso de redes gratis | PacketPath</title>
+<meta name="description" content="El LAG en Cisco, Aruba y Juniper: La idea es la misma en los tres fabricantes, pero cada uno tiene su orden de pasos y una trampa típica. Apréndete la trampa…">
+<link rel="canonical" href="https://packetpath.com.mx/aprende/el-lag-en-cisco-aruba-y-juniper/">
+<meta property="og:title" content="El LAG en Cisco, Aruba y Juniper · Curso de redes gratis | PacketPath">
+<meta property="og:description" content="El LAG en Cisco, Aruba y Juniper: La idea es la misma en los tres fabricantes, pero cada uno tiene su orden de pasos y una trampa típica. Apréndete la trampa…">
+<meta property="og:url" content="https://packetpath.com.mx/aprende/el-lag-en-cisco-aruba-y-juniper/">
+<meta property="og:image" content="https://packetpath.com.mx/img/og.png">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1d24">
+<link rel="icon" type="image/svg+xml" href="/img/mark.svg">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css?v=202612011445">
+<link rel="stylesheet" href="/css/public.css?v=202612011445">
+<script>try{var t=localStorage.getItem('labred_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"El LAG en Cisco, Aruba y Juniper","description":"El LAG en Cisco, Aruba y Juniper: La idea es la misma en los tres fabricantes, pero cada uno tiene su orden de pasos y una trampa típica. Apréndete la trampa…","inLanguage":"es","learningResourceType":"Lesson","educationalLevel":"Intermedio","isAccessibleForFree":true,"url":"https://packetpath.com.mx/aprende/el-lag-en-cisco-aruba-y-juniper/","provider":{"@type":"Organization","name":"PacketPath","url":"https://packetpath.com.mx/"},"isPartOf":{"@type":"Course","name":"Redes desde cero hasta stacking","url":"https://packetpath.com.mx/aprende/","provider":{"@type":"Organization","name":"PacketPath","url":"https://packetpath.com.mx/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aprende","item":"https://packetpath.com.mx/aprende/"},{"@type":"ListItem","position":2,"name":"Zona 5: Agregación de enlaces","item":"https://packetpath.com.mx/aprende/#zona-5"},{"@type":"ListItem","position":3,"name":"El LAG en Cisco, Aruba y Juniper","item":"https://packetpath.com.mx/aprende/el-lag-en-cisco-aruba-y-juniper/"}]}]}</script>
+</head>
+<body class="pub">
+<header class="pubtop"><a class="publogo" href="/" aria-label="PacketPath, inicio"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1d24"/><path d="M8 24V17.5Q8 13 12.5 13H19.5Q24 13 24 8.5" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="24" r="3" fill="#e0a100"/><circle cx="24" cy="8" r="3" fill="#33d17f"/></svg><span>Packet<b>Path</b></span></a>
+<nav aria-label="Secciones"><a href="/aprende/" aria-current="page">Aprende</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a class="pubcta" href="/#entrar">Entrar</a></nav></header>
+<main id="main"><div class="pubwrap"><article class="lec pubart">
+<nav class="crumb" aria-label="Ruta"><a href="/aprende/">Aprende</a> / <a href="/aprende/#zona-5">Zona 5 · Agregación de enlaces</a></nav>
+<h1>El LAG en Cisco, Aruba y Juniper</h1>
+<div class="pubstory"><span class="tid">El ticket</span><p>Lupita te deja la ventana de cambios del sábado: "Tres uplinks a LAG, uno de cada marca. Si algo sale mal, el piso se queda sin red. Practica aquí primero."</p></div>
+<div class="lintro"><p>La idea es la misma en los tres fabricantes, pero cada uno tiene su orden de pasos y una trampa típica. Apréndete la trampa y te ahorras la madrugada.</p></div><section class="lsec"><header class="lsh"><span class="lnum">01</span><h2>Cisco IOS: channel-group</h2></header><div class="lsb"><pre class="ejcli">interface range g0/23 - 24
+ channel-group 1 mode active      ← crea Port-channel1
+ exit
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+!
+show etherchannel summary</pre><p><strong>Trampa:</strong> si los puertos tienen configuración distinta entre sí (VLAN permitidas, nativa), quedan <em>suspendidos</em> (s). Configura en el Port-channel y deja los miembros iguales.</p></div></section><section class="lsec"><header class="lsh"><span class="lnum">02</span><h2>Aruba AOS-CX: interface lag</h2></header><div class="lsb"><pre class="ejcli">interface lag 1
+ no shutdown
+ lacp mode active
+ vlan trunk native 1
+ vlan trunk allowed 10,20
+interface 1/1/23
+ no shutdown
+ lag 1
+interface 1/1/24
+ no shutdown
+ lag 1
+!
+show lacp interfaces</pre><p><strong>Trampa:</strong> sin <code>lacp mode active</code>, el LAG de Aruba es <strong>estático</strong>; si el otro lado usa LACP, no sube. Y la interfaz lag también necesita <code>no shutdown</code>.</p></div></section><section class="lsec"><header class="lsh"><span class="lnum">03</span><h2>Juniper Junos: ae</h2></header><div class="lsb"><pre class="ejcli">set chassis aggregated-devices ethernet device-count 2
+delete interfaces ge-0/0/22 unit 0
+set interfaces ge-0/0/22 ether-options 802.3ad ae0
+set interfaces ge-0/0/23 ether-options 802.3ad ae0
+set interfaces ae0 aggregated-ether-options lacp active
+set interfaces ae0 unit 0 family ethernet-switching interface-mode trunk
+set interfaces ae0 unit 0 family ethernet-switching vlan members [ VENTAS RRHH ]
+commit
+
+run show lacp interfaces</pre><p><strong>Trampas:</strong> sin <code>device-count</code>, la interfaz ae <strong>no existe</strong> aunque esté configurada; y un puerto con <code>unit 0</code> no puede entrar al ae (el commit falla). Sin <code>lacp active</code>, el ae es estático.</p><div class="ejr"><p class="ejh">Ejemplo resuelto · leer show etherchannel summary</p><pre class="ejcli">Group  Port-channel  Protocol    Ports
+------+-------------+-----------+---------------------
+1      Po1(SU)         LACP      Gi0/23(P)   Gi0/24(s)</pre><ul class="pasos"><li><strong>Po1(SU):</strong> capa 2 y en uso: el LAG está arriba.</li><li><strong>Gi0/23(P):</strong> dentro del agregado.</li><li><strong>Gi0/24(s):</strong> suspendido: su configuración no coincide o el otro lado no lo tiene en el LAG. El piso funciona con la mitad de capacidad y nadie lo nota hasta que falla el otro cable.</li></ul></div><p class="pubplay">🎮 ¿qué comando falta? <a href="/#leccion-g2">Juégalo en la lección interactiva →</a></p></div></section>
+<section class="lsec pubreal"><h2>Así lo ves en la vida real</h2><p>Un cambio de uplink a LAG se hace en ventana y <strong>un lado a la vez</strong>: primero el switch de acceso, luego el core, revisando el estado después de cada paso. Si se te va la conexión remota, en Juniper <code>commit confirmed</code> te salva; en Cisco y Aruba ten a la mano el acceso por consola.</p></section>
+<section class="pubdefs"><h2>Palabras clave</h2><dl><dt>Port-channel</dt><dd>Interfaz lógica de Cisco que representa un EtherChannel.</dd><dt>Interfaz lag</dt><dd>Interfaz lógica de Aruba AOS-CX para un agregado de enlaces.</dd><dt>Interfaz ae</dt><dd>Aggregated Ethernet: interfaz lógica de Junos; requiere chassis aggregated-devices ethernet device-count.</dd></dl></section>
+<section class="pubquiz"><h2>Ponte a prueba</h2><p class="small">Piensa tu respuesta y después ábrela. En la <a href="/#leccion-g2">lección interactiva</a> hay más preguntas y suma puntos.</p><div class="pq"><p><b>1.</b> Cisco: ¿qué comando mete un puerto al Port-channel 1 con LACP activo?</p><ol type="a"><li>channel-group 1 mode active</li><li>lag 1</li><li>set interfaces ge-0/0/1 ether-options 802.3ad ae0</li><li>port-channel 1 active</li></ol><details><summary>Ver respuesta</summary><p><b>channel-group 1 mode active</b>. Y si no existe, crea Port-channel1.</p></details></div><div class="pq"><p><b>2.</b> Cisco: ¿dónde se configura el trunk del agregado?</p><ol type="a"><li>En interface port-channel 1</li><li>Solo en Gi0/23</li><li>En la VLAN 1</li><li>En el modo global</li></ol><details><summary>Ver respuesta</summary><p><b>En interface port-channel 1</b>. El Port-channel es la interfaz lógica.</p></details></div><div class="pq"><p><b>3.</b> Cisco show etherchannel summary: Gi0/24(s). ¿Qué significa?</p><ol type="a"><li>Suspendido: no entra al agregado</li><li>Bundled: está dentro</li><li>Stand-alone por diseño</li><li>Apagado con shutdown</li></ol><details><summary>Ver respuesta</summary><p><b>Suspendido: no entra al agregado</b>. (P) es dentro; (s) suspendido; (I) individual.</p></details></div><div class="pq"><p><b>4.</b> Aruba: ¿qué le falta a un LAG para usar LACP?</p><ol type="a"><li>lacp mode active en la interfaz lag</li><li>channel-group 1 mode active</li><li>set chassis device-count</li><li>spanning-tree lag</li></ol><details><summary>Ver respuesta</summary><p><b>lacp mode active en la interfaz lag</b>. Sin eso, el LAG de Aruba es estático.</p></details></div></section>
+<aside class="pubcard"><h2>Ahora hazlo con tus manos</h2><p>En PacketPath esta lección viene con preguntas que suman puntos, minijuegos y labs en consola de Cisco, Aruba y Juniper. Gratis.</p><p class="pubbtns"><a class="btnl" href="/#leccion-g2">Abrir la lección interactiva</a><a class="btn" href="/juegos/">Ver los juegos</a></p></aside>
+<nav class="pubpn" aria-label="Lecciones"><a href="/aprende/lag-y-lacp-varios-cables-un-solo-enlace/"><span class="small">← Anterior</span><b>LAG y LACP: varios cables, un solo enlace</b></a><a class="nx" href="/aprende/balanceo-de-carga-por-que-2-gbps-no-es-2-gbps-para-un-archivo/"><span class="small">Siguiente →</span><b>Balanceo de carga: por qué 2 Gbps no es 2 Gbps para un archivo</b></a></nav>
+</article>
+<aside class="pubside"><h2>Zona 5 · Agregación de enlaces</h2><ol><li><a href="/aprende/lag-y-lacp-varios-cables-un-solo-enlace/">LAG y LACP: varios cables, un solo enlace</a></li><li aria-current="page"><a href="/aprende/el-lag-en-cisco-aruba-y-juniper/">El LAG en Cisco, Aruba y Juniper</a></li><li><a href="/aprende/balanceo-de-carga-por-que-2-gbps-no-es-2-gbps-para-un-archivo/">Balanceo de carga: por qué 2 Gbps no es 2 Gbps para un archivo</a></li><li><a href="/aprende/stacking-aruba-vsf-cisco-stackwise-y-juniper-virtual-chassis/">Stacking: Aruba VSF, Cisco StackWise y Juniper Virtual Chassis</a></li><li><a href="/aprende/multichasis-aruba-vsx-cisco-vpc-y-juniper-mc-lag/">Multichasis: Aruba VSX, Cisco vPC y Juniper MC-LAG</a></li><li><a href="/aprende/diseno-y-operacion-elegir-documentar-y-cambiar-sin-cortar/">Diseño y operación: elegir, documentar y cambiar sin cortar</a></li></ol><p><a href="/aprende/">Ver todo el temario →</a></p></aside></div></main>
+<footer class="pubfoot"><div><b>PacketPath</b> · aprende redes jugando: fundamentos, VLAN, subredes, Spanning Tree, LAG y stacking con labs de consola en Cisco, Aruba y Juniper.</div>
+<nav aria-label="Más"><a href="/aprende/">Temario</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a href="/#ayuda">Ayuda</a><a href="/#privacidad">Privacidad</a></nav></footer>
+<script src="/js/ejdata.js?v=202612011445" defer></script><script src="/js/ejsim.js?v=202612011445" defer></script><script>addEventListener('DOMContentLoaded',()=>{try{window.hydrateEj&&hydrateEj(document.querySelector('.pubart'))}catch(e){}})</script>
+</body>
+</html>

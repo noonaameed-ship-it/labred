@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de subredes IPv4 | PacketPath</title>
+<meta name="description" content="Escribe una IP y su prefijo: te da la red, el broadcast, la máscara, el rango de hosts y cuántos caben, con la explicación paso a paso.">
+<link rel="canonical" href="https://packetpath.com.mx/herramientas/calculadora-subredes/">
+<meta property="og:title" content="Calculadora de subredes IPv4 | PacketPath">
+<meta property="og:description" content="Escribe una IP y su prefijo: te da la red, el broadcast, la máscara, el rango de hosts y cuántos caben, con la explicación paso a paso.">
+<meta property="og:url" content="https://packetpath.com.mx/herramientas/calculadora-subredes/">
+<meta property="og:image" content="https://packetpath.com.mx/img/og.png">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1d24">
+<link rel="icon" type="image/svg+xml" href="/img/mark.svg">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css?v=202612011445">
+<link rel="stylesheet" href="/css/public.css?v=202612011445">
+<script>try{var t=localStorage.getItem('labred_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Calculadora de subredes IPv4","description":"Escribe una IP y su prefijo: te da la red, el broadcast, la máscara, el rango de hosts y cuántos caben, con la explicación paso a paso.","applicationCategory":"EducationalApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":"es","url":"https://packetpath.com.mx/herramientas/calculadora-subredes/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Herramientas","item":"https://packetpath.com.mx/herramientas/"},{"@type":"ListItem","position":2,"name":"Calculadora de subredes IPv4","item":"https://packetpath.com.mx/herramientas/calculadora-subredes/"}]}]}</script>
+</head>
+<body class="pub">
+<header class="pubtop"><a class="publogo" href="/" aria-label="PacketPath, inicio"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1d24"/><path d="M8 24V17.5Q8 13 12.5 13H19.5Q24 13 24 8.5" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="24" r="3" fill="#e0a100"/><circle cx="24" cy="8" r="3" fill="#33d17f"/></svg><span>Packet<b>Path</b></span></a>
+<nav aria-label="Secciones"><a href="/aprende/">Aprende</a><a href="/juegos/">Juegos</a><a href="/herramientas/" aria-current="page">Herramientas</a><a class="pubcta" href="/#entrar">Entrar</a></nav></header>
+<main id="main"><div class="pubwrap one"><nav class="crumb" aria-label="Ruta"><a href="/herramientas/">Herramientas</a></nav><h1>Calculadora de subredes IPv4</h1><p class="pubdesc">Escribe una IP y su prefijo: te da la red, el broadcast, la máscara, el rango de hosts y cuántos caben, con la explicación paso a paso.</p>
+<form class="tool" id="f" autocomplete="off"><label>Dirección IP <input id="ip" value="192.168.10.77" inputmode="decimal" spellcheck="false" aria-describedby="err"></label><label>Prefijo <select id="pl"><option value="1">/1</option><option value="2">/2</option><option value="3">/3</option><option value="4">/4</option><option value="5">/5</option><option value="6">/6</option><option value="7">/7</option><option value="8">/8</option><option value="9">/9</option><option value="10">/10</option><option value="11">/11</option><option value="12">/12</option><option value="13">/13</option><option value="14">/14</option><option value="15">/15</option><option value="16">/16</option><option value="17">/17</option><option value="18">/18</option><option value="19">/19</option><option value="20">/20</option><option value="21">/21</option><option value="22">/22</option><option value="23">/23</option><option value="24">/24</option><option value="25">/25</option><option value="26" selected>/26</option><option value="27">/27</option><option value="28">/28</option><option value="29">/29</option><option value="30">/30</option><option value="31">/31</option><option value="32">/32</option></select></label><button class="btnl">Calcular</button></form>
+<p id="err" class="bad" role="alert"></p><div id="out" aria-live="polite"></div>
+<section class="pubtext"><h2>Cómo se calcula (sin calculadora)</h2><ol class="pasos"><li><strong>Bloque:</strong> 256 menos el número de la máscara en el octeto que no es 255 ni 0. Con /26 la máscara es 255.255.255.192 y el bloque es 256 − 192 = 64.</li><li><strong>Red:</strong> el múltiplo del bloque que queda justo debajo de tu IP. Para .77 con bloque 64, la red es .64.</li><li><strong>Broadcast:</strong> la siguiente red menos 1: .128 − 1 = .127. Los hosts van de .65 a .126: 62 útiles (2<sup>6</sup> − 2).</li></ol><p>¿Quieres practicarlo contra reloj? Juega el <a href="/#juego-subred">Sprint de subredes</a>.</p></section>
+<aside class="pubcard"><h2>¿Quieres dominarlo?</h2><p>En PacketPath lo practicas con retos de tiempo, labs en consola y certificaciones por zona. Gratis.</p><p class="pubbtns"><a class="btnl" href="/">Empezar gratis</a><a class="btn" href="/juegos/">Jugar el sprint de subredes</a></p></aside></div></main>
+<footer class="pubfoot"><div><b>PacketPath</b> · aprende redes jugando: fundamentos, VLAN, subredes, Spanning Tree, LAG y stacking con labs de consola en Cisco, Aruba y Juniper.</div>
+<nav aria-label="Más"><a href="/aprende/">Temario</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a href="/#ayuda">Ayuda</a><a href="/#privacidad">Privacidad</a></nav></footer>
+<script>const ip2n=s=>{const p=String(s).trim().split('.');if(p.length!==4||p.some(x=>!/^\d{1,3}$/.test(x)||+x>255))return null;return p.reduce((a,x)=>a*256+(+x),0)},n2ip=n=>[24,16,8,0].map(s=>Math.floor(n/2**s)%256).join('.'),mask=l=>l===0?0:(2**32-2**(32-l)),bin=n=>[24,16,8,0].map(s=>(Math.floor(n/2**s)%256).toString(2).padStart(8,'0')).join('.');
+const f=document.getElementById('f'),out=document.getElementById('out'),err=document.getElementById('err');
+function calc(){const n=ip2n(document.getElementById('ip').value),l=+document.getElementById('pl').value;err.textContent='';if(n===null){err.textContent='Escribe una IP válida, por ejemplo 192.168.10.77';out.innerHTML='';return}
+const m=mask(l),net=n-(n%2**(32-l)),bc=net+2**(32-l)-1,tot=2**(32-l),hosts=l>=31?(l===31?2:1):tot-2,first=l>=31?net:net+1,last=l>=31?bc:bc-1;
+const rows=[['Red',n2ip(net)+'/'+l],['Máscara',n2ip(m)],['Wildcard',n2ip(2**32-1-m)],['Broadcast',l>=31?'—':n2ip(bc)],['Primer host',n2ip(first)],['Último host',n2ip(last)],['Hosts útiles',hosts.toLocaleString('es')+(l===31?' (enlace punto a punto, RFC 3021)':l===32?' (una sola dirección)':'')],['Direcciones en el bloque',tot.toLocaleString('es')]];
+out.innerHTML='<table class="tooltab">'+rows.map(r=>'<tr><th>'+r[0]+'</th><td><code>'+r[1]+'</code></td></tr>').join('')+'</table><p class="small">En binario (la parte de red en color):</p><pre class="binview">'+[['IP',n],['Máscara',m]].map(([t,v])=>{const b=bin(v).replace(/\./g,'');let s='',i=0;for(const c of b){s+=(i<l?'<b>'+c+'</b>':c)+((i%8===7&&i<31)?'.':'');i++}return t.padEnd(8)+s}).join('\n')+'</pre>'}
+f.addEventListener('submit',e=>{e.preventDefault();calc()});calc();
+</script>
+</body>
+</html>

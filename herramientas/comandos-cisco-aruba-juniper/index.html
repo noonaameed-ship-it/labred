@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comandos equivalentes: Cisco, Aruba y Juniper | PacketPath</title>
+<meta name="description" content="Los comandos de switching más usados lado a lado en Cisco IOS, Aruba AOS-CX y Juniper Junos: VLAN, trunks, guardar, STP, LAG y diagnóstico.">
+<link rel="canonical" href="https://packetpath.com.mx/herramientas/comandos-cisco-aruba-juniper/">
+<meta property="og:title" content="Comandos equivalentes: Cisco, Aruba y Juniper | PacketPath">
+<meta property="og:description" content="Los comandos de switching más usados lado a lado en Cisco IOS, Aruba AOS-CX y Juniper Junos: VLAN, trunks, guardar, STP, LAG y diagnóstico.">
+<meta property="og:url" content="https://packetpath.com.mx/herramientas/comandos-cisco-aruba-juniper/">
+<meta property="og:image" content="https://packetpath.com.mx/img/og.png">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1d24">
+<link rel="icon" type="image/svg+xml" href="/img/mark.svg">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css?v=202612011445">
+<link rel="stylesheet" href="/css/public.css?v=202612011445">
+<script>try{var t=localStorage.getItem('labred_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Comandos equivalentes: Cisco, Aruba y Juniper","description":"Los comandos de switching más usados lado a lado en Cisco IOS, Aruba AOS-CX y Juniper Junos: VLAN, trunks, guardar, STP, LAG y diagnóstico.","applicationCategory":"EducationalApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":"es","url":"https://packetpath.com.mx/herramientas/comandos-cisco-aruba-juniper/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Herramientas","item":"https://packetpath.com.mx/herramientas/"},{"@type":"ListItem","position":2,"name":"Comandos equivalentes: Cisco, Aruba y Juniper","item":"https://packetpath.com.mx/herramientas/comandos-cisco-aruba-juniper/"}]}]}</script>
+</head>
+<body class="pub">
+<header class="pubtop"><a class="publogo" href="/" aria-label="PacketPath, inicio"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1d24"/><path d="M8 24V17.5Q8 13 12.5 13H19.5Q24 13 24 8.5" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="24" r="3" fill="#e0a100"/><circle cx="24" cy="8" r="3" fill="#33d17f"/></svg><span>Packet<b>Path</b></span></a>
+<nav aria-label="Secciones"><a href="/aprende/">Aprende</a><a href="/juegos/">Juegos</a><a href="/herramientas/" aria-current="page">Herramientas</a><a class="pubcta" href="/#entrar">Entrar</a></nav></header>
+<main id="main"><div class="pubwrap one"><nav class="crumb" aria-label="Ruta"><a href="/herramientas/">Herramientas</a></nav><h1>Comandos equivalentes: Cisco, Aruba y Juniper</h1><p class="pubdesc">Los comandos de switching más usados lado a lado en Cisco IOS, Aruba AOS-CX y Juniper Junos: VLAN, trunks, guardar, STP, LAG y diagnóstico.</p>
+<label class="tool one">Buscar <input id="q" type="search" placeholder="vlan, trunk, guardar, lacp…" spellcheck="false"></label>
+<div class="tablewrap"><table class="tooltab wide cmdtab" id="t"><thead><tr><th>Tarea</th><th>Cisco IOS</th><th>Aruba AOS-CX</th><th>Juniper Junos</th></tr></thead><tbody><tr><th scope="row">Entrar a configuración</th><td><pre>configure terminal</pre></td><td><pre>configure terminal</pre></td><td><pre>configure</pre></td></tr><tr><th scope="row">Crear una VLAN</th><td><pre>vlan 10
+ name VENTAS</pre></td><td><pre>vlan 10
+ name VENTAS</pre></td><td><pre>set vlans VENTAS vlan-id 10</pre></td></tr><tr><th scope="row">Puerto de acceso</th><td><pre>interface g0/1
+ switchport mode access
+ switchport access vlan 10</pre></td><td><pre>interface 1/1/1
+ no shutdown
+ vlan access 10</pre></td><td><pre>set interfaces ge-0/0/1 unit 0 family ethernet-switching interface-mode access
+set interfaces ge-0/0/1 unit 0 family ethernet-switching vlan members VENTAS</pre></td></tr><tr><th scope="row">Trunk con VLAN permitidas</th><td><pre>interface g0/24
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20</pre></td><td><pre>interface 1/1/24
+ no shutdown
+ vlan trunk allowed 10,20</pre></td><td><pre>set interfaces ge-0/0/23 unit 0 family ethernet-switching interface-mode trunk
+set interfaces ge-0/0/23 unit 0 family ethernet-switching vlan members [ VENTAS RRHH ]</pre></td></tr><tr><th scope="row">VLAN nativa</th><td><pre>switchport trunk native vlan 999</pre></td><td><pre>vlan trunk native 999
+(al definirla, se permiten todas hasta que pongas tu lista)</pre></td><td><pre>set interfaces ge-0/0/23 native-vlan-id 999
+(y la VLAN nativa también en vlan members)</pre></td></tr><tr><th scope="row">Apagar / encender un puerto</th><td><pre>shutdown / no shutdown</pre></td><td><pre>shutdown / no shutdown</pre></td><td><pre>set interfaces ge-0/0/1 disable
+delete interfaces ge-0/0/1 disable</pre></td></tr><tr><th scope="row">Guardar la configuración</th><td><pre>copy running-config startup-config
+(o write memory)</pre></td><td><pre>write memory</pre></td><td><pre>commit
+(rollback 1 + commit para deshacer)</pre></td></tr><tr><th scope="row">Ver las VLAN</th><td><pre>show vlan brief</pre></td><td><pre>show vlan</pre></td><td><pre>show vlans</pre></td></tr><tr><th scope="row">Ver el estado de los puertos</th><td><pre>show interfaces status</pre></td><td><pre>show interface brief</pre></td><td><pre>show interfaces terse</pre></td></tr><tr><th scope="row">Ver los trunks</th><td><pre>show interfaces trunk</pre></td><td><pre>show interface brief
+show vlan</pre></td><td><pre>show ethernet-switching interfaces</pre></td></tr><tr><th scope="row">Tabla MAC</th><td><pre>show mac address-table</pre></td><td><pre>show mac-address-table</pre></td><td><pre>show ethernet-switching table</pre></td></tr><tr><th scope="row">Vecinos (LLDP)</th><td><pre>show lldp neighbors
+(o show cdp neighbors)</pre></td><td><pre>show lldp neighbor-info</pre></td><td><pre>show lldp neighbors</pre></td></tr><tr><th scope="row">Ver la configuración</th><td><pre>show running-config</pre></td><td><pre>show running-config</pre></td><td><pre>show configuration</pre></td></tr><tr><th scope="row">Un show desde configuración</th><td><pre>do show vlan brief</pre></td><td><pre>show vlan
+(se escribe directo)</pre></td><td><pre>run show vlans</pre></td></tr><tr><th scope="row">Prioridad de STP (ser root)</th><td><pre>spanning-tree vlan 10 priority 4096</pre></td><td><pre>spanning-tree priority 1
+(multiplica por 4096)</pre></td><td><pre>set protocols rstp bridge-priority 4k</pre></td></tr><tr><th scope="row">Puerto de usuario (edge)</th><td><pre>spanning-tree portfast
+spanning-tree bpduguard enable</pre></td><td><pre>spanning-tree port-type admin-edge
+spanning-tree bpdu-guard</pre></td><td><pre>set protocols rstp interface ge-0/0/1 edge
+set protocols rstp bpdu-block-on-edge</pre></td></tr><tr><th scope="row">Ver Spanning Tree</th><td><pre>show spanning-tree</pre></td><td><pre>show spanning-tree</pre></td><td><pre>show spanning-tree bridge
+show spanning-tree interface</pre></td></tr><tr><th scope="row">LAG con LACP</th><td><pre>interface range g0/23 - 24
+ channel-group 1 mode active</pre></td><td><pre>interface lag 1
+ no shutdown
+ lacp mode active
+interface 1/1/23
+ lag 1</pre></td><td><pre>set chassis aggregated-devices ethernet device-count 1
+set interfaces ge-0/0/23 ether-options 802.3ad ae0
+set interfaces ae0 aggregated-ether-options lacp active</pre></td></tr><tr><th scope="row">Ver el LAG</th><td><pre>show etherchannel summary</pre></td><td><pre>show lacp interfaces</pre></td><td><pre>show lacp interfaces</pre></td></tr></tbody></table></div>
+<p class="small">Interfaces de ejemplo: Cisco <code>g0/1</code>, Aruba <code>1/1/1</code>, Juniper <code>ge-0/0/1</code> (Juniper cuenta los puertos desde 0). En Juniper los cambios se aplican hasta el <code>commit</code>.</p>
+<aside class="pubcard"><h2>¿Quieres dominarlo?</h2><p>En PacketPath lo practicas con retos de tiempo, labs en consola y certificaciones por zona. Gratis.</p><p class="pubbtns"><a class="btnl" href="/">Empezar gratis</a><a class="btn" href="/juegos/">Jugar el sprint de subredes</a></p></aside></div></main>
+<footer class="pubfoot"><div><b>PacketPath</b> · aprende redes jugando: fundamentos, VLAN, subredes, Spanning Tree, LAG y stacking con labs de consola en Cisco, Aruba y Juniper.</div>
+<nav aria-label="Más"><a href="/aprende/">Temario</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a href="/#ayuda">Ayuda</a><a href="/#privacidad">Privacidad</a></nav></footer>
+<script>const q=document.getElementById('q'),rows=[...document.querySelectorAll('#t tbody tr')];q.addEventListener('input',()=>{const s=q.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');rows.forEach(r=>{r.hidden=s&&!r.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(s)})})</script>
+</body>
+</html>
