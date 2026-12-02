@@ -1955,6 +1955,26 @@ const revText=v=>(v.comment||'').replace(/^\[APROBADA\] /,'');
 
 /* ---------- panel de instructor ---------- */
 const fmtD=t=>t?new Date(t).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+
+/* panel del instructor en pestañas (en lugar de una página larguísima) */
+function instrTabs(v){const w=v.querySelector('.wrap');if(!w||w.querySelector('.itabs'))return;
+ const G=[['res','Resumen'],['rev','Por revisar'],['bec','Becarios'],['cta','Cuentas'],['cla','Clases y contactos'],['fb','Feedback']],box={};
+ G.forEach(([k])=>{const d=document.createElement('div');d.className='ipane';d.dataset.k=k;box[k]=d});
+ let cur='res';const kids=[...w.children];
+ for(const el of kids){if(el.id==='imod')continue;
+  if(el.id==='igrants'||el.id==='itst'){box.cla.appendChild(el);continue}
+  if(el.tagName==='H2'){const t=el.textContent;cur=/Solicitudes|Explicaciones/.test(t)?'rev':/Becarios/.test(t)?'bec':/Cuentas|Instructores/.test(t)?'cta':/Feedback/.test(t)?'fb':cur;el.style.marginTop='4px'}
+  box[cur].appendChild(el)}
+ const n=k=>{if(k==='rev'){let c=0;box.rev.querySelectorAll('h2 .chip').forEach(x=>c+=+x.textContent||0);box.rev.querySelectorAll('.card .reqok,[data-req]').length;return c}if(k==='fb')return box.fb.querySelectorAll('.card').length;return 0};
+ const nav=document.createElement('div');nav.className='itabs';nav.setAttribute('role','tablist');
+ let sel='res';try{sel=sessionStorage.getItem('pp_itab')||'res'}catch(e){}
+ nav.innerHTML=G.map(([k,t])=>{const c=n(k);return`<button type="button" role="tab" data-k="${k}" aria-selected="${k===sel}">${t}${c?` <b>${c}</b>`:''}</button>`}).join('');
+ const imod=w.querySelector('#imod');w.prepend(nav);G.forEach(([k])=>{if(!box[k].children.length&&k!=='cla')return;w.insertBefore(box[k],imod)});
+ G.forEach(([k])=>{if(!box[k].isConnected){const b=nav.querySelector(`[data-k="${k}"]`);b&&b.remove()}});
+ const show=k=>{if(!box[k]||!box[k].isConnected)k='res';nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));Object.entries(box).forEach(([kk,d])=>d.hidden=kk!==k);try{sessionStorage.setItem('pp_itab',k)}catch(e){}};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});show(sel);
+ const place=()=>{[...w.children].forEach(el=>{if(el===nav||el.classList.contains('ipane')||el.id==='imod')return;const t=el.textContent||'';const k=/compañeros|Solicitudes|Explicaciones/.test(t)?'rev':/Becario/.test(t)?'bec':/Cuenta|Instructor/.test(t)?'cta':/Feedback/.test(t)?'fb':/Clase|contacto|opini/i.test(t)?'cla':'res';box[k].appendChild(el);if(!box[k].isConnected)w.insertBefore(box[k],imod)})};place();new MutationObserver(place).observe(w,{childList:true});
+ if(imod){const mv=()=>{if(!imod.children.length)return;let k='rev';[...imod.children].forEach(el=>{if(el.tagName==='H2')k=/Respaldo/.test(el.textContent)?'res':/compañeros/.test(el.textContent)?'rev':k;box[k].appendChild(el);if(!box[k].isConnected)w.insertBefore(box[k],imod)})};mv();new MutationObserver(mv).observe(imod,{childList:true})}}
 async function renderInstructor(){
  const v=$('#v-instructor'),head=`<header class="band hero"><div class="in"><p class="crumb"><a href="#mapa">Mi red</a> / instructor</p><h1>Panel de instructor</h1><p>El avance de cada becario, sus explicaciones y las señales de posible copia. Solo lo ven los administradores.</p></div></header>`;
  if(!isOwner||!sb||!uid){v.innerHTML=head+'<div class="wrap"><p>Esta sección es solo para instructores.</p></div>';return}
@@ -1982,7 +2002,7 @@ async function renderInstructor(){
  <div id="idet"></div>
  <h2 style="margin-top:28px" id="iacch">Cuentas</h2><p class="tip">Todas las cuentas creadas en PacketPath. Aquí puedes corregir el nombre de un becario, bloquear una cuenta o eliminarla. Las cuentas de instructor no se pueden tocar desde aquí.</p><div id="iacc"></div>
  <h2 style="margin-top:28px">Instructores</h2><p class="tip">Cuentas de administrador. No cuentan en las estadísticas ni en el ranking.</p><ul>${admins.map(x=>`<li><strong>${esc(x.name||'(sin nombre)')}</strong> · <span class="small">${esc(x.email||'')}</span>${x.user_id===uid?' (tú)':''}</li>`).join('')}</ul><p class="small">Para agregar otro instructor: que cree su cuenta en PacketPath y luego corre en Supabase: <code>insert into public.admins (user_id) select id from auth.users where email = 'correo@empresa.com';</code></p>
- <h2 style="margin-top:28px">Feedback</h2>${(f.data||[]).length?(f.data||[]).map(x=>`<div class="card" style="margin-top:8px"><div class="small">${esc(names[x.user_id]||'Sin cuenta')} · ${esc(x.page||'')} · ${esc(fmtD(x.created_at))}</div><div>${x.rating?'★'.repeat(+x.rating)+'☆'.repeat(5-x.rating):''}</div><p style="margin:4px 0 0;white-space:pre-wrap">${esc(x.comment||'')}</p><button class="btn" data-fbdel="${x.id}" style="margin-top:6px">Borrar</button></div>`).join(''):'<p class="tip">Sin comentarios todavía.</p>'}<div id="imod"></div></div>`;(renderAccounts($('#iacc')),instrExtra(v,names));
+ <h2 style="margin-top:28px">Feedback</h2>${(f.data||[]).length?(f.data||[]).map(x=>`<div class="card" style="margin-top:8px"><div class="small">${esc(names[x.user_id]||'Sin cuenta')} · ${esc(x.page||'')} · ${esc(fmtD(x.created_at))}</div><div>${x.rating?'★'.repeat(+x.rating)+'☆'.repeat(5-x.rating):''}</div><p style="margin:4px 0 0;white-space:pre-wrap">${esc(x.comment||'')}</p><button class="btn" data-fbdel="${x.id}" style="margin-top:6px">Borrar</button></div>`).join(''):'<p class="tip">Sin comentarios todavía.</p>'}<div id="imod"></div></div>`;(renderAccounts($('#iacc')),instrExtra(v,names));instrTabs(v);
  const show=i=>{const x=rows[i],d=x.data||{},fl=flags(d);
   $('#idet').innerHTML=`<div class="card" style="margin-top:14px"><h2 style="margin:0">${esc(x.name||x.email)}</h2><p class="small">${esc(x.email||'')} · ${+d.pts||0} XP · uptime ${d.streak||0}d · examen de ubicación: ${d.placed===null||d.placed===undefined?'no lo hizo':'nivel '+d.placed+(d.placePts?` (${d.placePts/5} de 20 correctas)`:'')}</p>${revForm(x,'place')}
   ${fl.length?`<div class="res" style="border-color:var(--trunk)"><strong>Señales a revisar</strong><ul>${fl.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}

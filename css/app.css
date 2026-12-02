@@ -1569,3 +1569,9 @@ table.ct.vend{display:table!important;width:100%;margin-top:0}.sheet table.ct.ve
 
 .lnd.lstage{grid-template-rows:auto minmax(0,1fr) auto auto}.lmini{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;padding:0 14px 10px;font-size:12.5px}.lmini a{color:var(--mut);text-decoration:none}.lmini a:hover{color:var(--ink);text-decoration:underline}
 @media(max-width:860px){.lmini a[href^=mailto]{display:none}}
+
+.itabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:4px 0 18px;position:sticky;top:54px;background:var(--bg);z-index:5}.itabs::-webkit-scrollbar{display:none}
+.itabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:11px 14px;font:600 14.5px inherit;font-family:inherit;color:var(--mut);cursor:pointer;white-space:nowrap}
+.itabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ok)}
+.itabs button b{font:600 11px 'IBM Plex Mono',monospace;background:var(--ok);color:#05281a;border-radius:999px;padding:1px 7px;margin-left:4px}
+.ipane[hidden]{display:none!important}
