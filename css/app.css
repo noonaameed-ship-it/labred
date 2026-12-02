@@ -1350,3 +1350,11 @@ input#s3cmd:focus,.s3in input:focus{outline:none!important;box-shadow:none!impor
 .authw .pstats span{transition:transform .15s,border-color .15s}.authw .pstats span:hover{transform:translateY(-2px);border-color:var(--g1)}
 .authw .pstats b{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (prefers-reduced-motion:reduce){.home2 .hero2,.home2 .h2go::after,.home2 .h2k::before,.home2 .netbox.zin .dev{animation:none}}
+.tstbox{display:flex;flex-direction:column;gap:8px;margin:14px 0;padding:14px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));background:color-mix(in srgb,var(--ok) 7%,var(--paper))}
+.tstbox p{margin:0}.tstbox textarea,.tstbox input:not([type]){width:100%;font:15px "IBM Plex Sans";padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-sizing:border-box}
+.tstbox label{display:flex;gap:8px;align-items:center}.tstbox button{align-self:flex-start}
+.ptsts{display:flex;flex-direction:column;gap:10px;margin-top:18px;max-width:520px}
+.ptst{margin:0;padding:12px 16px;border-left:3px solid var(--g1,var(--ok));background:color-mix(in srgb,var(--paper) 80%,transparent);border-radius:0 10px 10px 0}
+.ptst blockquote{margin:0 0 6px;font-size:15px;line-height:1.45}.ptst figcaption{font-size:13px;color:var(--mut)}
+.pteam{margin-top:16px}.pteam a{color:var(--g1,var(--blue));font-weight:600}
+.tstrow{margin-top:8px}.tstrow blockquote{margin:0 0 6px;font-size:15px}

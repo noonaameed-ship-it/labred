@@ -27,10 +27,10 @@ const used = new Set();
 for (const x of ALL) { let s = slug(x.L.t); while (used.has(s)) s += '-2'; used.add(s); x.slug = s }
 
 /* ---------- plantilla ---------- */
-const NAV = cur => `<header class="pubtop"><a class="publogo" href="/" aria-label="PacketPath, inicio"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1d24"/><path d="M8 24V17.5Q8 13 12.5 13H19.5Q24 13 24 8.5" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="24" r="3" fill="#e0a100"/><circle cx="24" cy="8" r="3" fill="#33d17f"/></svg><span>Packet<b>Path</b></span></a>
+const NAV = cur => `<header class="pubtop"><a class="publogo" href="/" aria-label="PacketPath, inicio"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1d24"/><path d="M8 24V17.5Q8 13 12.5 13H19.5Q24 13 24 8.5" fill="none" stroke="#33d17f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="24" r="3.2" fill="#33d17f"/><circle cx="24" cy="8" r="3.2" fill="#33d17f"/><rect x="13.5" y="10.5" width="5" height="5" rx="1.2" fill="#f5b300"/></svg><span>Packet<b>Path</b></span></a>
 <nav aria-label="Secciones"><a href="/aprende/"${cur === 'aprende' ? ' aria-current="page"' : ''}>Aprende</a><a href="/juegos/"${cur === 'juegos' ? ' aria-current="page"' : ''}>Juegos</a><a href="/herramientas/"${cur === 'herramientas' ? ' aria-current="page"' : ''}>Herramientas</a><a class="pubcta" href="/#entrar">Entrar</a></nav></header>`;
-const FOOT = `<footer class="pubfoot"><div><b>PacketPath</b> · aprende redes jugando: fundamentos, VLAN, subredes, Spanning Tree, LAG y stacking con labs de consola en Cisco, Aruba y Juniper.</div>
-<nav aria-label="Más"><a href="/aprende/">Temario</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a href="/#ayuda">Ayuda</a><a href="/#privacidad">Privacidad</a></nav></footer>`;
+const FOOT = `<footer class="pubfoot"><div><b>PacketPath</b> · practica redes como si ya trabajaras en ello: fundamentos, VLAN, subredes, Spanning Tree, LAG y ruteo entre VLAN con labs de consola en Cisco, Aruba y Juniper. Gratis y en español.</div>
+<nav aria-label="Más"><a href="/aprende/">Temario</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a href="/equipos/">Escuelas y empresas</a><a href="/#ayuda">Ayuda</a><a href="/#privacidad">Privacidad</a></nav></footer>`;
 function page({ title, desc, url, body, cur, ld, extraHead = '', scripts = '' }) {
   return `<!DOCTYPE html>
 <html lang="es">
@@ -226,9 +226,30 @@ write('juegos/index.html', page({ title: 'Juegos para aprender redes gratis: sub
   ld: { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Juegos para aprender redes', itemListElement: GAMES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g[1].replace(/^\S+\s/, ''), url: `${SITE}/#juego-${g[0]}` })) },
   body: `<div class="pubwrap one"><header class="pubhero"><p class="tid">Juega y aprende · sin cuenta</p><h1>Juegos para aprender redes</h1><p>Rondas cortas, con explicación en cada respuesta. Juega sin registrarte; con cuenta guardas tu récord y subes en el ranking.</p></header><div class="pubgrid">${GAMES.map(g => `<a class="pubtile" href="/#juego-${g[0]}"><b>${g[1]}</b><span>${g[2]}</span></a>`).join('')}</div></div>` }));
 
+
+/* ---------- escuelas y empresas ---------- */
+{const CFG=fs.readFileSync(path.join(ROOT,'js/config.js'),'utf8'),SBU=(CFG.match(/supabaseUrl:\s*'([^']+)'/)||[])[1],SBK=(CFG.match(/supabaseKey:\s*'([^']+)'/)||[])[1];
+const F=[['📊','Panel de instructor','Ves el avance de cada alumno, sus calificaciones, sus explicaciones con sus palabras y alertas cuando alguien intenta pegar comandos.'],['🎓','Certificados verificables','Un examen por zona con lab práctico sin ayuda. Cada certificado tiene un código que cualquiera puede verificar y se agrega a LinkedIn.'],['🔀','Cisco, Aruba y Juniper','Los mismos temas en los tres fabricantes, con su sintaxis real. Tus alumnos llegan al trabajo sabiendo moverse en el equipo que les toque.'],['🧪','Labs con fallas reales','Tickets de troubleshooting con fallas escondidas al azar: cada alumno recibe un lab distinto, así no se copian la respuesta.'],['🔓','Clases privadas','Abres un tema avanzado (por ejemplo, stacking VSF de 5 switches) solo a los alumnos de un proyecto, aunque no hayan llegado a esa zona.'],['💻','Sin instalar nada','Funciona en el navegador, en computadora y en celular. No hace falta Packet Tracer ni equipo físico.']];
+write('equipos/index.html', page({ title: 'PacketPath para escuelas y empresas: forma a tu grupo en redes | PacketPath', desc: 'Usa PacketPath con tu grupo o tus becarios: panel de instructor, labs de consola en Cisco, Aruba y Juniper, certificados verificables y clases privadas. Gratis y en español.', url: '/equipos/', cur: 'equipos',
+ body: `<div class="pubwrap one"><header class="pubhero"><p class="tid">Para escuelas y empresas</p><h1>Forma a tu grupo en redes con práctica de verdad</h1><p>Para profesores, coordinadores de carrera y empresas que reciben becarios: un mismo método, avance medible y labs en los tres fabricantes que van a encontrar en el trabajo.</p><p><a class="btnl" href="#contacto">Quiero usarlo con mi grupo</a></p></header>
+<div class="pubgrid">${F.map(f=>`<div class="pubtile"><b>${f[0]} ${f[1]}</b><span>${f[2]}</span></div>`).join('')}</div>
+<h2 style="margin-top:34px">Cómo funciona</h2><ol class="eqsteps"><li><b>Nos escribes</b> con el formulario de abajo: cuántas personas y qué necesitan aprender.</li><li><b>Te damos acceso de instructor</b> para ver el avance de tu grupo y abrir clases privadas.</li><li><b>Tus alumnos crean su cuenta gratis</b> y empiezan por la zona que les toca (o por el examen de ubicación).</li></ol>
+<section id="contacto" class="eqform"><h2>Escríbenos</h2><p class="small">Te respondemos al contacto que dejes. No compartimos tus datos.</p>
+<form id="lf" novalidate><label>Tu nombre<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+<label>Escuela o empresa<input name="org" required minlength="2" maxlength="120" autocomplete="organization"></label>
+<div class="eqrow"><label>Tipo<select name="kind"><option value="escuela">Escuela o universidad</option><option value="empresa">Empresa</option><option value="otro">Otro</option></select></label><label>¿Cuántas personas?<input name="size" maxlength="20" inputmode="numeric" placeholder="Ej. 25"></label></div>
+<label>Correo o WhatsApp<input name="contact" required minlength="5" maxlength="120" placeholder="tu@correo.com o 55 1234 5678"></label>
+<label>¿Qué necesitan aprender? <span class="small">(opcional)</span><textarea name="message" maxlength="1000" rows="4"></textarea></label>
+<label class="hp" aria-hidden="true">No llenar<input name="website" tabindex="-1" autocomplete="off"></label>
+<button class="btnl" type="submit">Enviar</button><p id="lfm" class="small" role="status"></p></form></section></div>`,
+ scripts: `<script>(function(){var f=document.getElementById('lf'),m=document.getElementById('lfm');f.addEventListener('submit',function(e){e.preventDefault();if(f.website.value)return;
+var d={name:f.name.value.trim(),org:f.org.value.trim(),kind:f.kind.value,size:f.size.value.trim()||null,contact:f.contact.value.trim(),message:f.message.value.trim()||null};
+if(d.name.length<2||d.org.length<2||d.contact.length<5){m.textContent='Completa tu nombre, tu escuela o empresa y un correo o WhatsApp.';return}
+var b=f.querySelector('button');b.disabled=true;m.textContent='Enviando…';
+fetch(${JSON.stringify((SBU||'')+'/rest/v1/leads')},{method:'POST',headers:{'apikey':${JSON.stringify(SBK||'')},'Authorization':'Bearer '+${JSON.stringify(SBK||'')},'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw r;f.innerHTML='<p><b>¡Listo, recibimos tu mensaje!</b></p><p>Te escribimos pronto al contacto que dejaste.</p>'}).catch(function(){b.disabled=false;m.textContent='No se pudo enviar. Intenta de nuevo en un momento.'})})})();</script>` }));}
 /* ---------- sitemap y robots ---------- */
 const today = new Date().toISOString().slice(0, 10);
-const urls = ['/', '/aprende/', ...ALL.map(x => `/aprende/${x.slug}/`), '/herramientas/', ...TOOLS.map(T => `/herramientas/${T.s}/`), '/juegos/'];
+const urls = ['/', '/aprende/', ...ALL.map(x => `/aprende/${x.slug}/`), '/herramientas/', ...TOOLS.map(T => `/herramientas/${T.s}/`), '/juegos/', '/equipos/'];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /supabase/\nDisallow: /tools/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(ROOT, 'aprende', 'slugs.json'), JSON.stringify(Object.fromEntries(ALL.map(x => [x.k, x.slug]))));

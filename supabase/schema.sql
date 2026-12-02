@@ -983,3 +983,56 @@ create policy "clases: instructor ve todas" on public.grants for select to authe
 create policy "clases: instructor abre" on public.grants for insert to authenticated with check (public.is_admin());
 create policy "clases: instructor cambia" on public.grants for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "clases: instructor quita" on public.grants for delete to authenticated using (public.is_admin());
+
+-- =====================================================================
+-- Testimonios (los alumnos los dejan al certificar) y contactos de
+-- escuelas y empresas (formulario público /equipos/).
+-- =====================================================================
+create table if not exists public.testimonials (
+  id bigserial primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 80),
+  role text check (role is null or char_length(role) <= 80),
+  body text not null check (char_length(body) between 10 and 400),
+  zone int,
+  can_publish boolean not null default false,
+  approved boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.testimonials enable row level security;
+drop policy if exists "testimonios: alumno deja el suyo" on public.testimonials;
+create policy "testimonios: alumno deja el suyo" on public.testimonials for insert to authenticated with check (user_id = auth.uid() and approved = false);
+drop policy if exists "testimonios: alumno ve los suyos" on public.testimonials;
+create policy "testimonios: alumno ve los suyos" on public.testimonials for select to authenticated using (user_id = auth.uid());
+drop policy if exists "testimonios: todos ven los aprobados" on public.testimonials;
+create policy "testimonios: todos ven los aprobados" on public.testimonials for select to anon, authenticated using (approved and can_publish);
+drop policy if exists "testimonios: instructor ve todos" on public.testimonials;
+create policy "testimonios: instructor ve todos" on public.testimonials for select to authenticated using (public.is_admin());
+drop policy if exists "testimonios: instructor aprueba" on public.testimonials;
+create policy "testimonios: instructor aprueba" on public.testimonials for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "testimonios: instructor borra" on public.testimonials;
+create policy "testimonios: instructor borra" on public.testimonials for delete to authenticated using (public.is_admin());
+
+create table if not exists public.leads (
+  id bigserial primary key,
+  name text not null check (char_length(name) between 2 and 80),
+  org text not null check (char_length(org) between 2 and 120),
+  kind text not null check (kind in ('escuela','empresa','otro')),
+  size text check (size is null or char_length(size) <= 20),
+  contact text not null check (char_length(contact) between 5 and 120),
+  message text check (message is null or char_length(message) <= 1000),
+  created_at timestamptz not null default now()
+);
+alter table public.leads enable row level security;
+drop policy if exists "contactos: cualquiera escribe" on public.leads;
+create policy "contactos: cualquiera escribe" on public.leads for insert to anon, authenticated with check (true);
+drop policy if exists "contactos: instructor lee" on public.leads;
+create policy "contactos: instructor lee" on public.leads for select to authenticated using (public.is_admin());
+drop policy if exists "contactos: instructor borra" on public.leads;
+create policy "contactos: instructor borra" on public.leads for delete to authenticated using (public.is_admin());
+grant insert on public.leads to anon, authenticated;
+grant usage, select on sequence public.leads_id_seq to anon, authenticated;
+grant select, insert, update, delete on public.testimonials to authenticated;
+grant select, delete on public.leads to authenticated;
+grant select on public.testimonials to anon;
+grant usage, select on sequence public.testimonials_id_seq to authenticated;
