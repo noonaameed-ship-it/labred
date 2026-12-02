@@ -1,9 +1,9 @@
 /* PacketPath · presentación interactiva para escuelas y empresas */
 .eqd{--d1:#4ade80;--d2:#2dd4bf;--dbg:#0a1311;--dink:#e8f3ee;--dmut:#9fbfb2;--dline:rgba(159,191,178,.18);margin:26px 0 8px;color:var(--dink);font-family:"IBM Plex Sans",system-ui,sans-serif}
 .eqd-stage{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:radial-gradient(900px 500px at 15% 0%,rgba(74,222,128,.16),transparent 60%),radial-gradient(700px 500px at 100% 100%,rgba(45,212,191,.14),transparent 60%),var(--dbg);border:1px solid var(--dline);box-shadow:0 30px 80px -40px rgba(0,0,0,.6);outline:none;touch-action:pan-y}
-.eqd-stage:before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:36px 36px;pointer-events:none}
+.eqd-stage:before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:36px 36px;pointer-events:none}
 .eqd-stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto;width:100vw;height:100vh}
-.eqd-s{position:absolute;inset:0;padding:clamp(20px,4.2%,54px) clamp(22px,5.5%,70px) 64px;display:grid;align-content:center;gap:clamp(10px,2%,22px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.eqd-s{position:absolute;top:0;right:0;bottom:0;left:0;padding:clamp(20px,4.2%,54px) clamp(22px,5.5%,70px) 64px;display:grid;align-content:center;gap:clamp(10px,2%,22px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
 .eqd-s.on{opacity:1;visibility:visible}
 .eqd-s.two{grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);align-items:center;column-gap:clamp(18px,4%,48px)}
 .eqd-k{font:500 clamp(11px,1.1vw,14px) "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--d1)}
@@ -96,7 +96,7 @@
 /* tablet y celular: diapositivas apiladas con alto propio */
 @media(max-width:820px){
  .eqd-stage{aspect-ratio:auto;height:auto;min-height:0}
- .eqd-s{position:relative;inset:auto;display:none;padding:22px 18px 74px;align-content:start}
+ .eqd-s{position:relative;top:auto;right:auto;bottom:auto;left:auto;display:none;padding:22px 18px 74px;align-content:start}
  .eqd-s.on{display:grid}
  .eqd-s.two{grid-template-columns:minmax(0,1fr);row-gap:16px}
  .eqd-cover{max-width:none}.eqd-net{position:relative;right:auto;top:auto;transform:none;width:100%;max-width:420px;margin:0 auto}
