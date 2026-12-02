@@ -1520,7 +1520,7 @@ input#s3cmd:focus,.s3in input:focus{outline:none!important;box-shadow:none!impor
  .lctl{padding:6px 10px 10px}
 }
 .ldots button{height:8px!important;min-height:0!important;min-width:0!important;flex:none;box-shadow:none}
-@media(max-width:860px){.lstage .lreg .auth{order:-1}.lstage .lreg{gap:18px}}
+@media(max-width:860px){.lstage .lreg{gap:14px}.lstage .lregtxt .llead,.lstage .lregtxt .pteam{display:none}}
 body.noauth #v-entrar{padding-bottom:0!important;margin-bottom:0!important}
 /* pantallas de una sola tarjeta (acceso restringido, perfil, recuperar contraseña): centradas */
 .authw{grid-template-areas:none!important;grid-template-columns:minmax(0,460px)!important;justify-content:center;align-content:center}
@@ -1566,3 +1566,6 @@ body.noauth #v-entrar{padding-bottom:0!important;margin-bottom:0!important}
 [id^="v-lab"]>.band>main{padding-left:max(3vw,14px)!important;padding-right:max(3vw,14px)!important;box-sizing:border-box}
 #v-arena .lecw>*,#v-duelos .lecw>*,#v-jefes .lecw>*{max-width:none!important}
 table.ct.vend{display:table!important;width:100%;margin-top:0}.sheet table.ct.vend thead th{text-align:left}
+
+.lnd.lstage{grid-template-rows:auto minmax(0,1fr) auto auto}.lmini{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;padding:0 14px 10px;font-size:12.5px}.lmini a{color:var(--mut);text-decoration:none}.lmini a:hover{color:var(--ink);text-decoration:underline}
+@media(max-width:860px){.lmini a[href^=mailto]{display:none}}
