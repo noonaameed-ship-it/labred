@@ -2,6 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /supabase/
 Disallow: /tools/
+Disallow: /media/
 
 Sitemap: https://packetpath.com.mx/sitemap.xml
-Disallow: /media/
