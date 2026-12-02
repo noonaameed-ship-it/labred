@@ -1371,3 +1371,5 @@ input#s3cmd:focus,.s3in input:focus{outline:none!important;box-shadow:none!impor
 
 /* tablets y celulares: sin desenfoque en barras fijas (parpadea en GPUs modestas) y logo quieto */
 @media (pointer:coarse){nav.top,#tabbar,.pubtop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}nav.top,#tabbar{background:var(--paper)!important}.ppmark .pkt{animation:none!important}}
+
+.glsrc{display:inline-block;font:500 11px "IBM Plex Mono",monospace;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:1px}
