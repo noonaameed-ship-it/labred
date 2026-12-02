@@ -2141,6 +2141,9 @@ function landingWire(v){
  addEventListener('resize',()=>{if(document.body.contains(v)&&tabs[cur])show(cur)},{passive:true});
 }
 
+/* sin cuenta, el logo regresa al inicio (la portada), no al mapa */
+document.addEventListener('click',e=>{const a=e.target.closest('nav.top a.logo');if(!a||uid)return;e.preventDefault();const v=$('#v-entrar');if(v){delete v.dataset.jump;delete v.dataset.landed;v.dataset.mode='login'}
+ if(location.hash==='#entrar'){renderEntrar()}else location.hash='#entrar';scrollTo(0,0)},true);
 /* el botón "Entrar" del encabezado siempre lleva al formulario de entrada */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#entrar"]');if(!a||uid||a.closest('#v-entrar'))return;const v=$('#v-entrar');if(!v)return;v.dataset.mode=a.dataset.m||'login';v.dataset.jump='1';
  const sh=$('#msheet');if(sh&&!sh.hidden){sh.hidden=true}document.querySelectorAll('.mpop,.morepop,[role=dialog].on').forEach(x=>{x.hidden=true;x.classList&&x.classList.remove('on')});
