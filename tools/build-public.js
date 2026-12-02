@@ -62,6 +62,7 @@ ${NAV(cur)}
 <main id="main">${body}</main>
 ${FOOT}
 ${scripts}
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2634746b1fbb4860bf17ca12e2ed624f"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 `}

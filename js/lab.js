@@ -675,8 +675,16 @@ function comps(V){const par={};const f=x=>par[x]===undefined||par[x]===x?(par[x]
 function tEndpoints(){const o=[],F={};const cf=V=>F[V]||(F[V]=comps(V));
  for(const p of T.pcs){const sw=swByName(p.sw),n=PN(sw,p.slot),e=eff(sw).ifs[n];let V=null;if(tLinkUp(sw,n)&&e.mode!=='trunk'&&eff(sw).vlans[e.access])V=e.access;o.push({dev:p,ip:p.ip,len:p.len,V,comp:V?cf(V)(sw.name):null})}
  for(const sw of T.sws)for(const x of svis(sw))if(x.up)o.push({dev:sw,ip:x.ip,len:x.len,V:x.vid,comp:cf(x.vid)(sw.name)});return o}
+const routesOn=sw=>sw.vendor==='cisco'?!!sw.iprouting:true;
+/* Ruteo entre VLAN: la PC manda al gateway (una SVI en su VLAN); el switch de capa 3 sale por la SVI de la red destino; la respuesta regresa por el gateway del destino. */
+function routeT(E,src,ip){const dev=src.dev;if(dev.type!=='pc')return{ok:false,why:'offnet'};if(!dev.gw||!sameNet(dev.ip,dev.gw,dev.len))return{ok:false,why:'offnet'};if(!src.V)return{ok:false,why:'nol2'};
+ const gw=E.find(e=>e.ip===dev.gw&&e.dev.type==='sw'&&e.V===src.V&&e.comp===src.comp);if(!gw)return{ok:false,why:'nogw'};const R=gw.dev;if(!routesOn(R))return{ok:false,why:'norouting',R};
+ const out=E.find(e=>e.dev===R&&sameNet(e.ip,ip,e.len));if(!out)return{ok:false,why:'noroute',R};if(out.ip===ip)return{ok:true,routed:true};
+ const dst=E.find(e=>e.ip===ip&&e.dev!==R);if(!dst||dst.V!==out.V||dst.comp!==out.comp)return{ok:false,why:'nohost',R};
+ if(dst.dev.type==='pc'&&!E.some(e=>e.dev===R&&e.ip===dst.dev.gw&&e.V===dst.V&&e.comp===dst.comp))return{ok:false,why:'noreturn',R,dst:dst.dev};
+ if(!sameNet(dst.ip,out.ip,dst.len))return{ok:false,why:'noreturn',R,dst:dst.dev};return{ok:true,routed:true}}
 function reachT(dev,ip){const E=tEndpoints(),mine=E.filter(e=>e.dev===dev);if(!mine.length)return{ok:false,why:'nosrc'};if(mine.some(e=>e.ip===ip))return{ok:true};
- const src=mine.find(e=>sameNet(e.ip,ip,e.len));if(!src)return{ok:false,why:'offnet'};if(!src.V)return{ok:false,why:'nol2'};
+ const src=mine.find(e=>sameNet(e.ip,ip,e.len));if(!src)return dev.type==='pc'&&mine[0]?routeT(E,mine[0],ip):{ok:false,why:'offnet'};if(!src.V)return{ok:false,why:'nol2'};
  const dst=E.find(e=>e.ip===ip&&e.dev!==dev);if(!dst)return{ok:false,why:'nohost'};if(dst.V!==src.V||dst.comp!==src.comp)return{ok:false,why:'nol2'};
  if(!sameNet(dst.ip,src.ip,dst.len))return{ok:false,why:'noreply'};return{ok:true}}
 /* Objetivos y pistas */
@@ -734,10 +742,10 @@ function tSolutions(){const o=[];for(const sw of T.sws){const I=T.intent[sw.name
  for(const p of T.pcs)if(p.name===T.brokenPC||T.faults.some(f=>f.pc===p.name&&/pc/.test(f.k)))o.push({t:p.name,s:pcHint(p)});return o}
 function tPing(p,arg){const r=reachT(p,arg),gi=T.goals.findIndex(g=>g.from===p.name&&g.to===arg),gwOk=p.gw&&sameNet(p.ip,p.gw,p.len);
  push(p,['','Pinging '+arg+' with 32 bytes of data:']);busy=true;render();let i=0;
- const tick=()=>{if(i<4){push(p,r.ok?{t:`Reply from ${arg}: bytes=32 time=${i?1:2}ms TTL=${/\.2$/.test(arg)?255:128}`,c:'okl'}:{t:r.why==='offnet'&&!gwOk?'PING: transmit failed. General failure.':'Request timed out.',c:'err'});i++;render();setTimeout(tick,r.ok?330:600)}
+ const tick=()=>{if(i<4){push(p,r.ok?{t:`Reply from ${arg}: bytes=32 time=${i?1:2}ms TTL=${r.routed?(T.pcs.some(x=>x.ip===arg)?127:255):/\.[12]$/.test(arg)?255:128}`,c:'okl'}:{t:r.why==='offnet'&&!gwOk?'PING: transmit failed. General failure.':'Request timed out.',c:'err'});i++;render();setTimeout(tick,r.ok?330:600)}
   else{push(p,['','Ping statistics for '+arg+':',`    Packets: Sent = 4, Received = ${r.ok?4:0}, Lost = ${r.ok?0:4} (${r.ok?0:100}% loss),`]);
    if(gi>=0){if(r.ok){T.pinged[gi]=true;const left=T.goals.filter((g,k)=>!T.pinged[k]);if(left.length&&!SC.exam)tut(p,`Objetivo cumplido. Te faltan: ${left.map(g=>g.label).join(' · ')}`)}
-    else{LS.fails++;if(!SC.exam)tut(p,r.why==='offnet'?`${arg} no está en la red de esta PC (${p.ip}/${p.len}). Revisa ipconfig.`:r.why==='nol2'?'No hay camino de capa 2: revisa VLANs, puertos de acceso y trunks en el recorrido.':'Nadie responde con esa IP en esta VLAN. ¿Ya tiene su IP el destino?')}}
+    else{LS.fails++;if(!SC.exam)tut(p,r.why==='offnet'?(Z6(T.id)?(p.gw&&sameNet(p.ip,p.gw,p.len)?`${arg} está en otra red; la PC se lo manda a su gateway ${p.gw}.`:`${arg} está en otra red y esta PC no tiene un gateway válido en su red (${p.ip}/${p.len}). Revisa ipconfig.`):`${arg} no está en la red de esta PC (${p.ip}/${p.len}). Revisa ipconfig.`):r.why==='nogw'?`${arg} está en otra red, así que la PC se lo manda a su gateway ${p.gw}… y nadie contesta en esa IP dentro de su VLAN. ¿Existe una SVI con esa IP y está encendida?`:r.why==='norouting'?`El gateway ${p.gw} contesta, pero ${r.R.name} no rutea entre VLAN. En Cisco el ruteo IP viene apagado: falta "ip routing" en modo de configuración global.`:r.why==='noroute'?`${r.R.name} no tiene ninguna interfaz en la red de ${arg}: falta la SVI de esa VLAN (o está apagada).`:r.why==='noreturn'?`El paquete llega a ${r.dst?r.dst.name:arg}, pero la respuesta no regresa: revisa el gateway de ${r.dst?r.dst.name:'ese equipo'} con ipconfig.`:r.why==='nol2'?'No hay camino de capa 2: revisa VLANs, puertos de acceso y trunks en el recorrido.':'Nadie responde con esa IP en esta VLAN. ¿Ya tiene su IP el destino?')}}
    busy=false;render();drawScore();if(r.ok&&tAllOk())win()}};
  setTimeout(tick,450)}
 function drawTopoT(){const big=T.three,H=big?380:300;$('#topo').setAttribute('viewBox',big?'12 6 576 372':'40 10 520 290');
@@ -1180,6 +1188,7 @@ function aStpRun(sw){const s=sw.stp||{};if(!stpOn())return[];const o=[];if(s.on!
 function aStpIf(sw,n){const s=sw.stp||{},o=[];if((s.edge||{})[n])o.push('    spanning-tree port-type admin-edge');if((s.bg||{})[n])o.push('    spanning-tree bpdu-guard');if((s.rg||{})[n])o.push('    spanning-tree root-guard');return o}
 
 /* ================= Agregación de enlaces (Zona 5): LACP en Cisco, Aruba y Juniper ================= */
+const Z6=id=>/^(lab6|tsh6|lab6c|sim6)$/.test(id);
 const LAGZ=id=>/^(lab5|lab5b|lab5c|tsh5)$/.test(id);
 const lagOn=()=>TP()&&T&&LAGZ(T.id);
 const lagName=(v,id)=>v==='cisco'?'Port-channel'+id:v==='aruba'?'lag'+id:'ae'+id;

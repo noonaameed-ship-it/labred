@@ -18,8 +18,8 @@
 <link rel="apple-touch-icon" href="/img/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=202612011558">
-<link rel="stylesheet" href="/css/public.css?v=202612011558">
+<link rel="stylesheet" href="/css/app.css?v=202612011846">
+<link rel="stylesheet" href="/css/public.css?v=202612011846">
 <script>try{var t=localStorage.getItem('labred_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Calculadora de subredes IPv4","description":"Escribe una IP y su prefijo: te da la red, el broadcast, la máscara, el rango de hosts y cuántos caben, con la explicación paso a paso.","applicationCategory":"EducationalApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":"es","url":"https://packetpath.com.mx/herramientas/calculadora-subredes/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Herramientas","item":"https://packetpath.com.mx/herramientas/"},{"@type":"ListItem","position":2,"name":"Calculadora de subredes IPv4","item":"https://packetpath.com.mx/herramientas/calculadora-subredes/"}]}]}</script>
 </head>
@@ -41,5 +41,6 @@ const rows=[['Red',n2ip(net)+'/'+l],['Máscara',n2ip(m)],['Wildcard',n2ip(2**32-
 out.innerHTML='<table class="tooltab">'+rows.map(r=>'<tr><th>'+r[0]+'</th><td><code>'+r[1]+'</code></td></tr>').join('')+'</table><p class="small">En binario (la parte de red en color):</p><pre class="binview">'+[['IP',n],['Máscara',m]].map(([t,v])=>{const b=bin(v).replace(/\./g,'');let s='',i=0;for(const c of b){s+=(i<l?'<b>'+c+'</b>':c)+((i%8===7&&i<31)?'.':'');i++}return t.padEnd(8)+s}).join('\n')+'</pre>'}
 f.addEventListener('submit',e=>{e.preventDefault();calc()});calc();
 </script>
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2634746b1fbb4860bf17ca12e2ed624f"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
