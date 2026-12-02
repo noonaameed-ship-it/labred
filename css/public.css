@@ -94,3 +94,17 @@ body.pub{--g1:light-dark(#0e9450,#33d17f);--g2:light-dark(#0b7a6e,#2dd4bf)}
 .eqform button{align-self:flex-start}
 
 @media (pointer:coarse){.pubtop{background:var(--bg)!important}}
+
+/* escuelas y empresas: secciones con el mismo ritmo */
+.eqbtns{display:flex;flex-wrap:wrap;gap:10px}
+.eqh{margin:46px 0 14px;display:grid;gap:4px}
+.eqh span,.eqk{font:500 12px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--g1)}
+.eqh h2{margin:0;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.01em}
+#presentacion{scroll-margin-top:80px}#presentacion+.eqd{margin-top:0}
+.eqsteps2{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:q}
+.eqsteps2 li{counter-increment:q;display:grid;gap:4px;align-content:start;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.eqsteps2 li:before{content:counter(q);width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:700;color:#06281a;background:linear-gradient(135deg,#4ade80,#2dd4bf);margin-bottom:6px}
+.eqsteps2 b{font-size:16px}.eqsteps2 span{color:var(--mut);font-size:14px;line-height:1.45}
+.eqform{max-width:none;margin-top:46px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;align-items:start}
+.eqfi{display:grid;gap:8px}.eqfi h2{margin:0;font-size:clamp(22px,2.6vw,30px)}.eqfi p{margin:0;color:var(--mut)}
+@media(max-width:760px){.eqsteps2{grid-template-columns:1fr}.eqform{grid-template-columns:1fr;gap:14px}}
