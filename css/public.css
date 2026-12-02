@@ -77,3 +77,10 @@ label.tool.one{max-width:460px}label.tool.one input{min-width:0;width:100%}
 .pubfoot{border-top:1px solid var(--line);padding:18px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;font-size:14px;color:var(--mut)}
 .pubfoot nav{display:flex;gap:14px;flex-wrap:wrap}
 .pubfoot a{color:var(--mut)}
+/* marca verde pro */
+body.pub{--g1:light-dark(#0e9450,#33d17f);--g2:light-dark(#0b7a6e,#2dd4bf)}
+.publogo b{color:var(--g1)}
+.pubtop nav a.pubcta{background:linear-gradient(100deg,var(--g1),var(--g2));color:light-dark(#fff,#04201c);font-weight:700}
+.pubhero{position:relative;padding:28px 26px!important;border-radius:18px;border:1px solid color-mix(in srgb,var(--g1) 28%,var(--line));background:radial-gradient(60% 90% at 0% 0%,color-mix(in srgb,var(--g1) 22%,transparent),transparent 70%),radial-gradient(50% 80% at 100% 100%,color-mix(in srgb,var(--g2) 18%,transparent),transparent 70%),var(--paper);margin-bottom:22px}
+.pubhero h1,.pubart h1{width:fit-content;max-width:100%;background:linear-gradient(90deg,var(--ink) 45%,var(--g1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pubtile{transition:transform .15s,border-color .15s,box-shadow .15s}.pubtile:hover{transform:translateY(-3px);border-color:var(--g1);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--g1) 70%,transparent)}
