@@ -1585,3 +1585,15 @@ table.ct.vend{display:table!important;width:100%;margin-top:0}.sheet table.ct.ve
 .lfaq[open]{border-color:var(--g1)}
 .lfaq p{margin:0;padding:0 16px 14px;color:var(--mut);font-size:15px;line-height:1.55}
 body.noauth #hud{justify-content:flex-end!important}body.noauth #hud .chips{margin-left:auto}
+
+/* ===== landing con scroll (cuerpo de página) ===== */
+.lnd.lstage{display:block;height:auto;min-height:0;max-width:none;padding:0}
+.lstage .lsteps{position:sticky;top:54px;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:8px 14px}
+.lstage .ltrack{display:block;overflow:visible}
+.lstage .lpanel{display:block;overflow:visible;padding:clamp(48px,9vh,96px) max(4vw,18px) 0;scroll-margin-top:110px}
+.lstage .lpanel[data-p="0"]{padding-top:clamp(28px,6vh,64px)}
+.lstage .lpanel[data-p="0"]>.lin>*{opacity:1;transform:none}
+.lstage .lmini{padding:56px 14px 28px;margin-top:56px;border-top:1px solid var(--line)}
+.lstage .lpanel#lreg .lin{padding:clamp(24px,4vw,44px);border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--g1) 9%,var(--paper)),var(--paper))}
+@media(pointer:coarse){.lstage .lsteps{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}}
+@media(max-width:860px){.lstage .lpanel{padding:40px 18px 0}.lstage .lpanel[data-p="0"]{padding-top:18px}.lstage .lsteps button span{display:inline}.lstage .lsteps button:not([aria-selected=true]) span{display:none}}
