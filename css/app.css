@@ -1575,3 +1575,12 @@ table.ct.vend{display:table!important;width:100%;margin-top:0}.sheet table.ct.ve
 .itabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ok)}
 .itabs button b{font:600 11px 'IBM Plex Mono',monospace;background:var(--ok);color:#05281a;border-radius:999px;padding:1px 7px;margin-left:4px}
 .ipane[hidden]{display:none!important}
+
+.lfaqs{display:grid;gap:8px;margin-top:18px;max-width:860px}
+.lfaq{border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
+.lfaq summary{list-style:none;cursor:pointer;padding:14px 46px 14px 16px;font-weight:600;font-size:15.5px;position:relative;color:var(--ink)}
+.lfaq summary::-webkit-details-marker{display:none}
+.lfaq summary:after{content:'';position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
+.lfaq[open] summary:after{transform:translateY(-30%) rotate(-135deg)}
+.lfaq[open]{border-color:var(--g1)}
+.lfaq p{margin:0;padding:0 16px 14px;color:var(--mut);font-size:15px;line-height:1.55}
