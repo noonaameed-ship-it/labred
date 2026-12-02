@@ -1552,3 +1552,16 @@ body.noauth #v-entrar{padding-bottom:0!important;margin-bottom:0!important}
 #celeb .onbv{display:grid}
 #celeb .onbv button{white-space:nowrap;padding:7px 6px!important}
 @media(max-width:860px){.rpath li:before{left:13px}.rpath li{grid-template-columns:28px minmax(0,1fr) auto}}
+
+.svp{display:inline-flex;gap:4px;margin:0 6px}.svp button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:4px 10px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}.svp button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#05281a}
+.vtabs{display:block!important;width:100%;max-width:none}
+.vtabs>.vtl{display:flex!important;flex-direction:row!important;width:100%}
+.vtabs>.vtp{display:block;width:100%}.vtabs>.vtp[hidden]{display:none!important}
+.vtabs .vtl button{min-height:0;box-shadow:none;border-radius:0;margin:0}
+/* labs: todos los bloques con el mismo ancho y la misma orilla */
+[id^="v-lab"]>header.band .ticket,[id^="v-lab"]>header.band details.guide,[id^="v-lab"]>header.band .crumb,[id^="v-lab"]>header.band .pasos{max-width:none!important;width:auto}
+[id^="v-lab"]>header.band .labprog{flex-wrap:wrap;row-gap:6px}
+[id^="v-lab"] details.guide .pasos{max-width:820px!important}
+
+[id^="v-lab"]>.band>main{padding-left:max(3vw,14px)!important;padding-right:max(3vw,14px)!important;box-sizing:border-box}
+#v-arena .lecw>*,#v-duelos .lecw>*,#v-jefes .lecw>*{max-width:none!important}
