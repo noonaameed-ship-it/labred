@@ -1584,3 +1584,4 @@ table.ct.vend{display:table!important;width:100%;margin-top:0}.sheet table.ct.ve
 .lfaq[open] summary:after{transform:translateY(-30%) rotate(-135deg)}
 .lfaq[open]{border-color:var(--g1)}
 .lfaq p{margin:0;padding:0 16px 14px;color:var(--mut);font-size:15px;line-height:1.55}
+body.noauth #hud{justify-content:flex-end!important}body.noauth #hud .chips{margin-left:auto}
