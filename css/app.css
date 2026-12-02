@@ -1526,3 +1526,28 @@ body.noauth #v-entrar{padding-bottom:0!important;margin-bottom:0!important}
 .authw{grid-template-areas:none!important;grid-template-columns:minmax(0,460px)!important;justify-content:center;align-content:center}
 .authw>.auth{grid-area:auto!important;align-self:center!important;margin:0 auto}
 .auth a.bigbtn,a.bigbtn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+#celeb .onbv button{background:transparent!important;color:inherit!important;border:1.5px solid var(--line)!important;box-shadow:none!important;padding:7px 14px!important;min-height:0!important;width:auto!important;margin:0!important}#celeb .onbv button.on{border-color:var(--ok)!important;background:var(--ok)!important;color:#05281a!important}
+/* escalafón como línea de tiempo vertical en pantallas angostas */
+@media(max-width:860px){
+ .rpath{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;overflow:visible!important;position:relative;padding:0 0 0 0!important}
+ .rpath li{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left!important;padding:10px 0!important;border:0!important;background:none!important;min-width:0!important;width:auto!important;position:relative;box-shadow:none!important}
+ .rpath li:before{content:'';position:absolute;left:19px;top:0;bottom:0;width:2px;background:var(--line)}
+ .rpath li:first-child:before{top:50%}.rpath li:last-child:before{bottom:50%}
+ .rpath li.ok:before{background:var(--ok)}
+ .rpath .rdot{grid-row:span 2;position:relative;z-index:1;margin:0!important}
+ .rpath b{grid-column:2;font-size:15px}.rpath .small{grid-column:2}
+ .rpath em{grid-column:3;grid-row:1/span 2;align-self:center}
+ .rpath li.cur b{color:var(--trunkt)}
+}
+#celeb .onbw{display:block;text-align:left}
+#celeb .onb{padding-left:0;list-style:none;counter-reset:ob;margin-top:14px;gap:14px}
+#celeb .onb>li{counter-increment:ob;display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:10px}
+#celeb .onb>li:before{content:counter(ob);grid-row:span 2;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:600 12px "IBM Plex Mono",monospace;background:var(--ok);color:#05281a}
+#celeb .onbv{grid-column:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+#celeb .onbv button{font-weight:600!important;font-size:14px!important;text-align:center}
+#celeb .onbv button:hover{border-color:var(--ok)!important}
+#celeb .onbv button.on:after{content:' ✓'}
+#celeb .onb>li{display:block;position:relative;padding-left:36px}
+#celeb .onb>li:before{position:absolute;left:0;top:1px}
+#celeb .onbv{display:grid}
+#celeb .onbv button{white-space:nowrap;padding:7px 6px!important}
