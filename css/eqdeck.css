@@ -114,3 +114,25 @@
 
 .eqd-s>.eqd-net{top:14%;bottom:auto;height:72%;width:auto;max-width:44%;right:3%;transform:none!important;animation:none!important;opacity:.9!important}
 @media(max-width:820px){.eqd-s>.eqd-net{height:auto;width:100%;max-width:380px;position:relative;top:auto;right:auto;margin:0 auto}}
+/* celular: diapositivas compactas y centradas dentro de un alto común */
+@media(max-width:820px){
+ .eqd-s.on{align-content:center}
+ .eqd-s>.eqd-net{max-width:230px;opacity:.75!important;margin:0 auto -6px}
+ .eqd-phone{width:min(170px,48%)}
+ .eqd-media video{max-height:46vh;object-fit:cover}
+ .eqd-dash{font-size:12.5px}.eqd-row{padding:4px 0}
+}
+@media(max-width:820px){
+ .eqd-steps div{grid-template-columns:auto 1fr;column-gap:12px;padding:10px 12px;align-items:center}
+ .eqd-steps div:before{grid-row:span 2;margin:0}
+ .eqd-list li{font-size:13.5px}
+ .eqd-card{padding:10px 12px;grid-template-columns:auto 1fr;column-gap:10px}.eqd-card i{grid-row:span 2}
+}
+@media(max-width:520px){
+ .eqd-num,.eqd-ctl [data-a=fs]{display:none}
+ .eqd-ctl{gap:6px;padding:0 10px}
+ .eqd-row{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}.eqd-row>span:first-child{white-space:nowrap}
+ .eqd-stats{gap:18px}
+ .eqd-hint .lg{display:none}
+}
+@media(min-width:521px){.eqd-hint .sm{display:none}}
