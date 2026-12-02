@@ -43,7 +43,7 @@ function page({ title, desc, url, body, cur, ld, extraHead = '', scripts = '' })
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${url}">
-<meta property="og:image" content="${SITE}/img/og.png?v=2">
+<meta property="og:image" content="${SITE}/img/og.png?v=3">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="es_MX">
 <meta name="twitter:card" content="summary_large_image">
