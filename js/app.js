@@ -2076,7 +2076,7 @@ function landingWire(v){
  if('IntersectionObserver' in window){const po=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setP(+e.target.dataset.p)}),{root:track,threshold:.55});panels.forEach(p=>po.observe(p))}
  const go=id=>{const k=panels.findIndex(p=>p.id===id);if(k>=0)goP(k)};
  v.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();if(v.dataset.mode!=='signup'){v.dataset.mode='signup';renderEntrar();const t2=document.querySelector('#v-entrar .ltrack');const p3=document.querySelector('#lreg');if(t2&&p3)t2.scrollTo({left:p3.offsetLeft,behavior:'auto'});setTimeout(()=>{const n=document.getElementById('an');n&&n.focus({preventScroll:true})},60);return}go('lreg');setTimeout(()=>{const n=document.getElementById('an');n&&n.focus({preventScroll:true})},450)}));
- if(v.dataset.mode==='signup'||v.dataset.mode==='login'&&v.dataset.landed){const p3=v.querySelector('#lreg');requestAnimationFrame(()=>track.scrollTo({left:p3.offsetLeft,behavior:'auto'}))}
+ if(v.dataset.jump||v.dataset.mode==='signup'||v.dataset.mode==='login'&&v.dataset.landed){delete v.dataset.jump;const p3=v.querySelector('#lreg');requestAnimationFrame(()=>track.scrollTo({left:p3.offsetLeft,behavior:'auto'}))}
  v.dataset.landed=1;
  const g0=v.querySelector('#guest0');if(g0)g0.addEventListener('click',()=>{guest=true;try{sessionStorage.setItem('labred_guest','1')}catch(e){}});
  let counted=false;const countUp=()=>{if(counted||matchMedia('(prefers-reduced-motion: reduce)').matches)return;counted=true;v.querySelectorAll('.lstats b[data-n]').forEach(b=>{const n=+b.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
@@ -2089,6 +2089,10 @@ function landingWire(v){
  setP(0);
  addEventListener('resize',()=>{if(document.body.contains(v)&&tabs[cur])show(cur)},{passive:true});
 }
+
+/* el botón "Entrar" del encabezado siempre lleva al formulario de entrada */
+document.addEventListener('click',e=>{const a=e.target.closest('#hud a[href="#entrar"]');if(!a||uid)return;const v=$('#v-entrar');if(!v)return;v.dataset.mode='login';v.dataset.jump='1';
+ if(location.hash==='#entrar'){e.preventDefault();renderEntrar();setTimeout(()=>{const i=$('#ae');i&&i.focus({preventScroll:true})},400)}},true);
 /* ---------- contacto y redes ---------- */
 var CONTACT={mail:'packetpathacademy@gmail.com',ig:'https://www.instagram.com/packetpathacademy/',tt:'https://www.tiktok.com/@packetpathacademy'};
 function socLinks(){const I={ig:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>',tt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 3c.4 2.6 2.2 4.3 5 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>'};
