@@ -30,7 +30,7 @@ function floatXP(n){let e=$('#xpf');if(!e){e=document.createElement('div');e.id=
 const celebQ=[];let celebOn=false;
 function celebrate(icon,title,text,btn='Continuar',log){celebQ.push({icon,title,text,btn,log:log||'%PPATH-5-EVENT: '+title});if(!celebOn)nextCeleb()}
 function nextCeleb(){const c=celebQ.shift(),el=$('#celeb');if(!c){celebOn=false;el.classList.remove('on');return}celebOn=true;
- el.innerHTML=`<div class="card"><div class="log">${esc(c.log)}</div><div class="body"><div class="big">${ico(c.icon)}</div><h2 id="celt">${esc(c.title)}</h2><p>${c.text}</p><button>${esc(c.btn)}</button></div></div>`;el.classList.add('on');confetti();sfx('badge');const b=el.querySelector('button');b.focus();b.addEventListener('click',nextCeleb)}
+ el.innerHTML=`<div class="card"><div class="log">${esc(c.log)}</div><div class="body"><div class="big">${ico(c.icon)}</div><h2 id="celt">${esc(c.title)}</h2><p>${c.text}</p><button>${esc(c.btn)}</button></div></div>`;el.classList.add('on');confetti();sfx('badge');const b=el.querySelector('.body>button');b.focus();b.addEventListener('click',nextCeleb)}
 const nOk=f=>Object.entries(st.done).filter(([k,r])=>lesById(k)||LABS[k]).some(([k,r])=>f(r));
 /* Insignias: por categoría y nivel (1 bronce, 2 plata, 3 oro). Las de zona se generan solas al agregar zonas. */
 const BCAT=[['ruta','Ruta y certificaciones'],['labs','Labs'],['arena','Juegos y Arena'],['constancia','Constancia'],['equipo','Comunidad y explicaciones']];
