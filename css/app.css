@@ -1565,3 +1565,4 @@ body.noauth #v-entrar{padding-bottom:0!important;margin-bottom:0!important}
 
 [id^="v-lab"]>.band>main{padding-left:max(3vw,14px)!important;padding-right:max(3vw,14px)!important;box-sizing:border-box}
 #v-arena .lecw>*,#v-duelos .lecw>*,#v-jefes .lecw>*{max-width:none!important}
+table.ct.vend{display:table!important;width:100%;margin-top:0}.sheet table.ct.vend thead th{text-align:left}
