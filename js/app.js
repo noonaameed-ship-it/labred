@@ -1401,6 +1401,7 @@ function mountExplain(el,id,cfg,onDone){
  const upd=()=>{const n=wc(ta.value);cnt.textContent=`${n}/${MINW} palabras`;cnt.style.color=n>=MINW?'var(--ok)':'';btn.disabled=n<MINW};upd();
  const init=r.lastText||'',M={typed:init.length,t0:0,paste:0};
  ['paste','drop'].forEach(ev=>ta.addEventListener(ev,e=>{e.preventDefault();M.paste++;out.innerHTML='<p class="warn">Aquí no se pega texto: escríbelo tú, con tus palabras. Así es como se aprende.</p>'}));
+ ta.addEventListener('pp-paste',()=>{M.paste++;out.innerHTML='<p class="warn">Aquí no se pega ni se mete texto de golpe: escríbelo tú con el teclado, con tus palabras. Así es como se aprende.</p>'});
  ta.addEventListener('beforeinput',e=>{if(!M.t0)M.t0=Date.now();if(/^insert(Text|ReplacementText|CompositionText|LineBreak)$/.test(e.inputType))M.typed+=(e.data||' ').length});
  ta.addEventListener('input',()=>{r.lastText=ta.value;upd();clearTimeout(ta._sv);ta._sv=setTimeout(()=>save(true),1200)});
  btn.addEventListener('click',async()=>{const tx=ta.value.trim();if(wc(tx)<MINW){out.innerHTML=`<p class="warn">Te faltan ${MINW-wc(tx)} palabras. Una explicación de pocas palabras no demuestra que lo entiendes.</p>`;return}
@@ -1996,6 +1997,19 @@ var FAQ=[
  ['Cuenta',[
   ['Olvidé mi contraseña','En la pantalla de entrar toca "Olvidé mi contraseña". Tu instructor aprueba la solicitud y la contraseña temporal te aparece en esa misma página. Al entrar te pide poner una nueva.'],
   ['Algo no funciona','Abre el menú Más y toca Feedback. Cuéntanos qué pasó y en qué pantalla: lo leemos todo.']]]];
+
+/* ---------- anti-pegado global: también portapapeles de teclados de tablet/celular y texto largo de golpe ---------- */
+(function(){const SEL='textarea[id^="ex-"],#cmd,.clin,#s3cmd';
+ const lim=el=>el.tagName==='TEXTAREA'?40:12;
+ const hit=el=>el&&el.matches&&el.matches(SEL);
+ const flag=el=>{el.dispatchEvent(new CustomEvent('pp-paste',{bubbles:true}));if(!el.matches('textarea[id^="ex-"],#cmd')&&typeof toast==='function')toast('Aquí los comandos se escriben, no se pegan.')};
+ ['paste','drop'].forEach(ev=>document.addEventListener(ev,e=>{if(!hit(e.target)||e.target.matches('textarea[id^="ex-"],#cmd'))return;e.preventDefault();flag(e.target)},true));
+ document.addEventListener('focusin',e=>{if(hit(e.target))e.target._pv=e.target.value},true);
+ document.addEventListener('beforeinput',e=>{const el=e.target;if(!hit(el))return;el._pv=el.value;
+  if(/^insertFrom(Paste|Drop|Yank|PasteAsQuotation)$/.test(e.inputType)||(e.inputType!=='insertCompositionText'&&e.data&&e.data.length>lim(el))){if(e.cancelable){e.preventDefault();flag(el)}}},true);
+ document.addEventListener('input',e=>{const el=e.target;if(!hit(el))return;const pv=el._pv==null?'':el._pv;
+  if(el.value.length-pv.length>lim(el)){el.value=pv;flag(el);e.stopImmediatePropagation();return}el._pv=el.value},true);
+})();
 /* ---------- contacto y redes ---------- */
 var CONTACT={mail:'packetpathacademy@gmail.com',ig:'https://www.instagram.com/packetpathacademy/',tt:'https://www.tiktok.com/@packetpathacademy'};
 function socLinks(){const I={ig:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>',tt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 3c.4 2.6 2.2 4.3 5 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>'};

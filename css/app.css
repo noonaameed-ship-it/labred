@@ -1368,3 +1368,6 @@ input#s3cmd:focus,.s3in input:focus{outline:none!important;box-shadow:none!impor
 .soc a{display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;padding:4px 2px}.soc a:hover{color:var(--ink)}
 .soc svg{width:17px;height:17px;flex:none}
 @media(max-width:860px){.pdemo{max-width:none}}
+
+/* tablets y celulares: sin desenfoque en barras fijas (parpadea en GPUs modestas) y logo quieto */
+@media (pointer:coarse){nav.top,#tabbar,.pubtop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}nav.top,#tabbar{background:var(--paper)!important}.ppmark .pkt{animation:none!important}}

@@ -92,3 +92,5 @@ body.pub{--g1:light-dark(#0e9450,#33d17f);--g2:light-dark(#0b7a6e,#2dd4bf)}
 .eqrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.eqrow{grid-template-columns:1fr}}
 .eqform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .eqform button{align-self:flex-start}
+
+@media (pointer:coarse){.pubtop{background:var(--bg)!important}}
