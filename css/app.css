@@ -1551,3 +1551,4 @@ body.noauth #v-entrar{padding-bottom:0!important;margin-bottom:0!important}
 #celeb .onb>li:before{position:absolute;left:0;top:1px}
 #celeb .onbv{display:grid}
 #celeb .onbv button{white-space:nowrap;padding:7px 6px!important}
+@media(max-width:860px){.rpath li:before{left:13px}.rpath li{grid-template-columns:28px minmax(0,1fr) auto}}
