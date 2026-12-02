@@ -820,7 +820,7 @@ async function renderPerfil(id){const v=$('#v-perfil'),own=!id||id===uid;
    $('#psave').onclick=()=>{st.avatar={e:pe,c:pc};st.lema=$('#plema').value.trim().slice(0,80);lastRank=null;save();sfx('ok');toast('Perfil actualizado');renderPerfil();renderMe()}};draw()}}
 
 /* ---------- bienvenida, reto del día y glosario ---------- */
-const INTRO='Soy <strong>Lupita</strong>, jefa de TI. Desde hoy eres parte del equipo de redes de NetCorp. Cada ticket del mapa es un problema de la oficina: lo resuelves aprendiendo, jugando los minijuegos y explicándolo con tus palabras. Certifica cada zona para subir de rango. ¿Ya sabes algo de redes? Haz el <strong>examen de ubicación</strong> y sáltate lo que ya dominas.';
+const INTRO='Soy <strong>Lupita</strong>, jefa de TI. Desde hoy eres parte del equipo de redes de NetCorp. Así empiezas:<ol class="onb"><li><b>Elige tu fabricante favorito</b> para ver primero sus comandos (lo cambias cuando quieras):<span class="onbv"><button type="button" data-onbv="cisco">Cisco</button><button type="button" data-onbv="aruba">Aruba</button><button type="button" data-onbv="juniper">Juniper</button></span></li><li><b>Abre tu primer ticket</b> en tu red. ¿Ya sabes algo? Haz el <strong>examen de ubicación</strong> y sáltate lo que dominas.</li><li><b>Pasa por la Arena cada día:</b> juegos y repaso de 2 minutos para que no se te olvide.</li></ol>';
 const dayN=d=>{let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;return h};
 /* ---------- Arena según lo que el becario ya vio ---------- */
 const lesKey=id=>Object.keys(LES).find(k=>LES[k].id===id);
@@ -1435,7 +1435,29 @@ function sentPopup(v,cfg,wasRedo,id){const el=$('#celeb'),miss=v.hit?v.hit.filte
 /* ---------- lección ---------- */
 /* ---------- lección: estructura en secciones, índice y progreso de lectura ---------- */
 const WCOL={verde:'#2e9d4f',naranja:'#f08a24',azul:'#2f6fd6',café:'#8a5a33',cafe:'#8a5a33'};
-function tidyTables(root){(root||document).querySelectorAll('table.stack,.lec table:not(.tdone),.lab table:not(.tdone)').forEach(t=>{if(t.classList.contains('tdone')||t.closest('.sheet'))return;t.classList.add('tdone');const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());t.classList.remove('stack');if(hs.length){t.dataset.cols=hs.length;t.querySelectorAll('tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(td.tagName==='TD'&&hs[i]&&!td.dataset.l)td.dataset.l=hs[i]}))}
+
+/* tablas Cisco / Aruba / Juniper → pestañas por fabricante (se recuerda el último elegido) */
+var VEN=[['cisco','Cisco',/cisco/i],['aruba','Aruba',/aruba/i],['juniper','Juniper',/juniper|junos/i]];
+function venPref(){try{return localStorage.getItem('pp_vendor')||'cisco'}catch(e){return'cisco'}}
+function vendorize(t){if(t.dataset.vz||t.closest('.vtabs,.sheet,.noVz'))return false;
+ const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());const rows=[...t.querySelectorAll('tbody tr')];if(!hs.length||!rows.length)return false;
+ let panes=null;
+ const colIdx=VEN.map(v=>hs.findIndex(h=>v[2].test(h)));
+ if(colIdx.every(i=>i>0)){ // columnas por fabricante
+  panes=VEN.map((v,k)=>rows.map(r=>{const c=r.children;return[c[0]?c[0].innerHTML:'',c[colIdx[k]]?c[colIdx[k]].innerHTML:'']}))}
+ else if(/vendor|fabricante/i.test(hs[0])){ // filas por fabricante
+  const byV=VEN.map(v=>rows.find(r=>r.children[0]&&v[2].test(r.children[0].textContent)));
+  if(byV.every(Boolean))panes=byV.map(r=>[...r.children].slice(1).map((td,i)=>[esc(hs[i+1]||''),td.innerHTML]))}
+ if(!panes)return false;
+ t.dataset.vz=1;const pref=venPref(),id='vt'+Math.random().toString(36).slice(2,8);
+ const box=document.createElement('div');box.className='vtabs';
+ box.innerHTML=`<div class="vtl" role="tablist" aria-label="Elige fabricante">${VEN.map(v=>`<button type="button" role="tab" data-v="${v[0]}" id="${id}-${v[0]}" aria-controls="${id}-p-${v[0]}" aria-selected="${v[0]===pref}">${v[1]}</button>`).join('')}</div>`+
+  VEN.map((v,k)=>`<div class="vtp" role="tabpanel" id="${id}-p-${v[0]}" aria-labelledby="${id}-${v[0]}"${v[0]===pref?'':' hidden'}><dl>${panes[k].map(([a,b])=>`<div><dt>${a}</dt><dd>${b||'—'}</dd></div>`).join('')}</dl></div>`).join('');
+ t.before(box);t.hidden=true;t.classList.add('tdone');
+ return true}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-onbv]');if(o){try{localStorage.setItem('pp_vendor',o.dataset.onbv)}catch(_){}o.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===o));return}const b=e.target.closest('.vtl [role=tab]');if(!b)return;const v=b.dataset.v;try{localStorage.setItem('pp_vendor',v)}catch(_){}
+ document.querySelectorAll('.vtabs').forEach(box=>{box.querySelectorAll('.vtl [role=tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));box.querySelectorAll('.vtp').forEach(p=>p.hidden=!p.id.endsWith('-p-'+v))})});
+function tidyTables(root){(root||document).querySelectorAll('table.stack,.lec table:not(.tdone),.lab table:not(.tdone)').forEach(t=>{if(t.classList.contains('tdone')||t.closest('.sheet'))return;if(vendorize(t))return;t.classList.add('tdone');const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());t.classList.remove('stack');if(hs.length){t.dataset.cols=hs.length;t.querySelectorAll('tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(td.tagName==='TD'&&hs[i]&&!td.dataset.l)td.dataset.l=hs[i]}))}
   t.querySelectorAll('td').forEach(td=>{const m=td.textContent.trim().toLowerCase().match(/^(blanco-)?(verde|naranja|azul|café|cafe)$/);if(m&&!td.querySelector('.wdot'))td.insertAdjacentHTML('afterbegin',`<i class="wdot${m[1]?' w':''}" style="--c:${WCOL[m[2]]}"></i>`)});
   if(!t.parentElement.classList.contains('tscroll')){const w=document.createElement('div');w.className='tscroll';t.before(w);w.appendChild(t)}});fitTables(root)}
 function fitTables(root){(root||document).querySelectorAll('.tscroll>table[data-cols]').forEach(t=>{const w=t.parentElement;if(!w.clientWidth)return;t.classList.remove('tstack');const narrow=matchMedia('(max-width:600px)').matches,rows=t.querySelectorAll('tbody tr').length||t.querySelectorAll('tr').length-1;t.classList.toggle('tnw',rows<2);if(!narrow||rows<2)return;t.classList.add('tmeasure');const over=t.scrollWidth>w.clientWidth+2;t.classList.remove('tmeasure');if(over)t.classList.add('tstack')})}
@@ -2017,44 +2039,54 @@ var LOF=[
  {k:'jue',t:'Juegos',h:'Practica <mark>en 90 segundos</mark>',p:'Subredes, comandos y capas OSI contra reloj, con ranking de tu grupo.',b:['<b>Sin cuenta</b> puedes jugar hoy mismo','Racha diaria y retos con compañeros'],m:'juego'}];
 function landingHtml(formBox){
  const nL=Object.keys(LES).length,nB=Object.keys(LABS).filter(k=>!LABS[k].sim&&!LABS[k].place).length+Object.keys(window.D3||{}).length,nZ=NREAL();
- return `<div class="lnd">
- <section class="lhero lrev">
+ const P=['Qué es','Qué ofrece','Cómo funciona','Empieza'];
+ return `<div class="lnd lstage">
+ <nav class="lsteps" role="tablist" aria-label="Secciones">${P.map((t,i)=>`<button type="button" role="tab" data-p="${i}" aria-selected="${i===0}"><i>${i+1}</i><span>${t}</span></button>`).join('')}</nav>
+ <div class="ltrack" tabindex="-1">
+ <section class="lpanel" data-p="0" aria-label="Qué es PacketPath"><div class="lin lhero">
   <div class="lhtxt"><p class="lkick">Plataforma de cursos de redes · gratis y en español</p>
   <h1>Aprende redes <mark>practicando</mark> como en un <mark>trabajo real</mark></h1>
   <p class="llead">Lecciones cortas, <b>labs en consola de 3 fabricantes</b> y un <b>cuarto de telecom en 3D</b>. Empiezas desde cero y terminas con <b>certificados verificables</b>.</p>
-  <div class="lcta"><a class="lbtn" href="#lreg" data-go="signup">Comienza a aprender</a><a class="lbtn2" href="#lcomo" data-scroll="lcomo">Conoce cómo funciona ↓</a></div>
-  <p class="lalt">¿Solo quieres ver? <a href="#mapa" id="guest0">Pruébalo sin cuenta →</a></p></div>
+  <div class="lcta"><a class="lbtn" href="#lreg" data-go="signup">Comienza a aprender</a><a class="lbtn2" href="#lofrece" data-p="1">Conoce qué ofrece →</a></div>
+  <div class="lstats" aria-label="Contenido disponible"><div><b data-n="${nL}">${nL}</b><span>lecciones</span></div><div><b data-n="${nB}">${nB}</b><span>labs</span></div><div><b data-n="3">3</b><span>fabricantes</span></div><div><b data-n="${nZ}">${nZ}</b><span>certificados</span></div></div></div>
   <figure class="pdemo lvid"><button type="button" class="pplay" aria-label="Ver el video de 33 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button><video playsinline preload="none" poster="/media/demo/poster.jpg?v=4" aria-label="Video: qué es PacketPath y cómo se ve por dentro"><source src="/media/demo/demo.mp4?v=4" type="video/mp4"></video><figcaption>33 s · Así se ve por dentro</figcaption></figure>
- </section>
- <div class="lstats lrev" aria-label="Contenido disponible"><div><b data-n="${nL}">${nL}</b><span>lecciones</span></div><div><b data-n="${nB}">${nB}</b><span>labs prácticos</span></div><div><b data-n="3">3</b><span>fabricantes</span></div><div><b data-n="${nZ}">${nZ}</b><span>certificados</span></div></div>
- <section class="lsec lrev" id="lofrece"><p class="lkick">Qué ofrece</p><h2>Todo lo que necesitas para <mark>aprender haciendo</mark></h2>
+ </div></section>
+ <section class="lpanel" data-p="1" id="lofrece" aria-label="Qué ofrece"><div class="lin"><p class="lkick">Qué ofrece</p><h2>Todo para <mark>aprender haciendo</mark></h2>
   <div class="ltabs" role="tablist" aria-label="Qué ofrece PacketPath">${LOF.map((o,i)=>`<button type="button" role="tab" id="lt-${o.k}" aria-controls="lp-${o.k}" aria-selected="${i===0}" data-i="${i}">${o.t}</button>`).join('')}<span class="ltab-ink" aria-hidden="true"></span></div>
-  <div class="lpanes">${LOF.map((o,i)=>`<div class="lpane${i===0?' on':''}" role="tabpanel" id="lp-${o.k}" aria-labelledby="lt-${o.k}"${i?' hidden':''}><div class="lptxt"><h3>${o.h}</h3><p>${o.p}</p><ul>${o.b.map(x=>`<li>${x}</li>`).join('')}</ul>${i===0?'<a class="lbtn2" href="#lreg" data-go="signup">Empieza la primera lección →</a>':i===1?'<a class="lbtn2" href="#lreg" data-go="signup">Explora los laboratorios →</a>':i===3?'<a class="lbtn2" href="#juego-subred">Juega ahora, sin cuenta →</a>':'<a class="lbtn2" href="#lreg" data-go="signup">Entra al cuarto 3D →</a>'}</div><div class="lpmed${o.m==='juego'?' tall':''}"><video muted loop playsinline preload="none" data-src="/media/equipos/${o.m}.mp4" poster="/media/equipos/${o.m}.jpg" aria-label="${o.t}: video de ejemplo"></video></div></div>`).join('')}</div>
- </section>
- <section class="lsec lrev" id="lcomo"><p class="lkick">Cómo funciona</p><h2>De cero a <mark>certificado</mark>, paso a paso</h2>
+  <div class="lpanes">${LOF.map((o,i)=>`<div class="lpane${i===0?' on':''}" role="tabpanel" id="lp-${o.k}" aria-labelledby="lt-${o.k}"${i?' hidden':''}><div class="lptxt"><h3>${o.h}</h3><p>${o.p}</p><ul>${o.b.map(x=>`<li>${x}</li>`).join('')}</ul>${i===3?'<a class="lbtn2" href="#juego-subred">Juega ahora, sin cuenta →</a>':`<a class="lbtn2" href="#lreg" data-go="signup">${['Empieza la primera lección','Explora los laboratorios','Entra al cuarto 3D'][i]} →</a>`}</div><div class="lpmed${o.m==='juego'?' tall':''}"><video muted loop playsinline preload="none" data-src="/media/equipos/${o.m}.mp4" poster="/media/equipos/${o.m}.jpg" aria-label="${o.t}: video de ejemplo"></video></div></div>`).join('')}</div>
+ </div></section>
+ <section class="lpanel" data-p="2" id="lcomo" aria-label="Cómo funciona"><div class="lin"><p class="lkick">Cómo funciona</p><h2>De cero a <mark>certificado</mark>, paso a paso</h2>
   <ol class="ltime"><li><i>1</i><b>Abre un ticket</b><span>Una lección corta con un caso real.</span></li><li><i>2</i><b>Practica</b><span>Preguntas y labs guiados por un tutor.</span></li><li><i>3</i><b>Resuélvelo solo</b><span>Un lab sin ayuda para certificar la zona.</span></li><li><i>4</i><b>Obtén tu certificado</b><span>Verificable y listo para LinkedIn.</span></li></ol>
- </section>
- <section class="lsec lreg lrev" id="lreg"><div class="lregtxt"><p class="lkick">Tu cuenta es gratis</p><h2>¿Listo para comenzar tu <mark>aprendizaje</mark>?</h2><p class="llead">Crea tu cuenta en un minuto y guarda tu avance, tus insignias y tus certificados.</p><p class="small pteam"><a href="/equipos/">¿Eres escuela o empresa? Usa PacketPath con tu grupo →</a></p><div id="ptst" class="ptsts"></div></div>${formBox}</section>
- <footer class="lfoot"><p class="small alinks"><a href="#ayuda">Ayuda y preguntas frecuentes</a> · <a href="#privacidad">Aviso de privacidad</a></p>${socLinks()}</footer>
+  <div class="lcta"><a class="lbtn" href="#lreg" data-go="signup">Comienza a aprender</a><a class="lbtn2" href="#mapa" id="guest0">Pruébalo sin cuenta →</a></div>
+ </div></section>
+ <section class="lpanel" data-p="3" id="lreg" aria-label="Crea tu cuenta"><div class="lin lreg"><div class="lregtxt"><p class="lkick">Tu cuenta es gratis</p><h2>¿Listo para comenzar tu <mark>aprendizaje</mark>?</h2><p class="llead">Crea tu cuenta en un minuto y guarda tu avance, tus insignias y tus certificados.</p><p class="small pteam"><a href="/equipos/">¿Eres escuela o empresa? Usa PacketPath con tu grupo →</a></p><div id="ptst" class="ptsts"></div><footer class="lfoot"><p class="small alinks"><a href="#ayuda">Ayuda</a> · <a href="#privacidad">Privacidad</a></p>${socLinks()}</footer></div>${formBox}</div></section>
+ </div>
+ <div class="lctl"><button type="button" class="lnav" data-d="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="ldots">${P.map((t,i)=>`<button type="button" data-p="${i}" aria-label="${t}"${i===0?' aria-current="true"':''}></button>`).join('')}</span><button type="button" class="lnav" data-d="1" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
  </div>`}
 function landingWire(v){
- const go=id=>{const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
- v.querySelectorAll('[data-scroll]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.scroll)}));
- v.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();if(v.dataset.mode!=='signup'){v.dataset.mode='signup';renderEntrar()}setTimeout(()=>{go('lreg');const n=document.getElementById('an');n&&n.focus({preventScroll:true})},30)}));
+ const track=v.querySelector('.ltrack'),panels=[...v.querySelectorAll('.lpanel')];let pcur=0;
+ const goP=(i,smooth=true)=>{i=Math.max(0,Math.min(panels.length-1,i));track.scrollTo({left:panels[i].offsetLeft,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})};
+ const setP=i=>{pcur=i;v.querySelectorAll('.lsteps [role=tab]').forEach((b,k)=>b.setAttribute('aria-selected',k===i));v.querySelectorAll('.ldots button').forEach((b,k)=>k===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+  const pn=panels[i];if(!pn.classList.contains('in')){pn.classList.add('in');pn.querySelectorAll('.lrev').forEach(e=>e.classList.add('in'))}
+  if(pn.id==='lofrece'){show(cur);sched()}else{clearTimeout(tm);v.querySelectorAll('.lpmed video').forEach(x=>x.pause())}
+  if(i===0)countUp()};
+ v.querySelectorAll('[data-p]').forEach(b=>{if(b.tagName==='SECTION')return;b.addEventListener('click',e=>{e.preventDefault();goP(+b.dataset.p)})});
+ v.querySelectorAll('.lnav').forEach(b=>b.addEventListener('click',()=>goP(pcur+ +b.dataset.d)));
+ v.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,.ltabs'))return;if(e.key==='ArrowRight'){e.preventDefault();goP(pcur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();goP(pcur-1)}});
+ if('IntersectionObserver' in window){const po=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setP(+e.target.dataset.p)}),{root:track,threshold:.55});panels.forEach(p=>po.observe(p))}
+ const go=id=>{const k=panels.findIndex(p=>p.id===id);if(k>=0)goP(k)};
+ v.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();if(v.dataset.mode!=='signup'){v.dataset.mode='signup';renderEntrar();const t2=document.querySelector('#v-entrar .ltrack');const p3=document.querySelector('#lreg');if(t2&&p3)t2.scrollTo({left:p3.offsetLeft,behavior:'auto'});setTimeout(()=>{const n=document.getElementById('an');n&&n.focus({preventScroll:true})},60);return}go('lreg');setTimeout(()=>{const n=document.getElementById('an');n&&n.focus({preventScroll:true})},450)}));
+ if(v.dataset.mode==='signup'||v.dataset.mode==='login'&&v.dataset.landed){const p3=v.querySelector('#lreg');requestAnimationFrame(()=>track.scrollTo({left:p3.offsetLeft,behavior:'auto'}))}
+ v.dataset.landed=1;
  const g0=v.querySelector('#guest0');if(g0)g0.addEventListener('click',()=>{guest=true;try{sessionStorage.setItem('labred_guest','1')}catch(e){}});
+ let counted=false;const countUp=()=>{if(counted||matchMedia('(prefers-reduced-motion: reduce)').matches)return;counted=true;v.querySelectorAll('.lstats b[data-n]').forEach(b=>{const n=+b.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
  // pestañas de "Qué ofrece"
  const tabs=[...v.querySelectorAll('.ltabs [role=tab]')],panes=[...v.querySelectorAll('.lpane')],ink=v.querySelector('.ltab-ink');let cur=0,auto=true,tm=null;
  const show=i=>{cur=i;tabs.forEach((t,k)=>t.setAttribute('aria-selected',k===i));panes.forEach((p,k)=>{const on=k===i;p.hidden=!on;p.classList.toggle('on',on);const vd=p.querySelector('video');if(!vd)return;if(on){if(!vd.src)vd.src=vd.dataset.src;vd.currentTime=0;const pr=vd.play();pr&&pr.catch&&pr.catch(()=>{})}else vd.pause()});
   const t=tabs[i];if(ink&&t){ink.style.width=t.offsetWidth+'px';ink.style.transform=`translateX(${t.offsetLeft}px)`}};
  const sched=()=>{clearTimeout(tm);if(auto)tm=setTimeout(()=>{if(document.body.contains(v)&&v.querySelector('.lpane'))show((cur+1)%tabs.length),sched()},8000)};
  tabs.forEach((t,i)=>{t.addEventListener('click',()=>{auto=false;clearTimeout(tm);show(i)});t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();auto=false;const n=(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length;tabs[n].focus();show(n)}})});
- // aparición suave y números que cuentan
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add('in');io.unobserve(el);
-   if(el.id==='lofrece'){show(cur);sched()}
-   if(el.classList.contains('lstats')&&!reduce)el.querySelectorAll('b[data-n]').forEach(b=>{const n=+b.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}),{threshold:.2}):null;
- v.querySelectorAll('.lrev').forEach(el=>{if(io)io.observe(el);else{el.classList.add('in')}});
- if(!io){show(0)}
+ setP(0);
  addEventListener('resize',()=>{if(document.body.contains(v)&&tabs[cur])show(cur)},{passive:true});
 }
 /* ---------- contacto y redes ---------- */
