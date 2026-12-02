@@ -1761,7 +1761,7 @@ function applyVer(){if(!newVer)return;if(EX&&!EX.admin){return}
  if(!$('#verbar')){document.body.insertAdjacentHTML('beforeend','<div id="verbar" class="verbar" role="status"><span>Hay una versión nueva de PacketPath. Tu avance está guardado.</span><button class="btnl" id="verbtn">Actualizar ahora</button></div>');$('#verbtn').addEventListener('click',()=>{save(true);if(sb&&uid){clearTimeout(wt);flush()}setTimeout(()=>location.reload(),300)})}}
 setInterval(checkVer,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();else applyVer()});addEventListener('hashchange',()=>{if(newVer)applyVer()});setTimeout(checkVer,15000);
 addEventListener('beforeunload',e=>{if(EX&&!EX.admin){e.preventDefault();e.returnValue=''}});
-save(true);route();
+save(true);setTimeout(route,0);
 
 /* ---------- cuentas (Supabase Auth) ---------- */
 function renderEntrar(){
@@ -1770,10 +1770,10 @@ function renderEntrar(){
  if(uid){v.innerHTML=`<div class="authw" style="min-height:auto"><div class="auth"><div class="prof"><div class="av">${esc(initials(myName))}</div><div><b>${esc(myName||'Tu cuenta')}</b><span>${esc(userEmail)}</span></div></div><div class="cta"><a href="#mapa">Ir a mi red</a><a class="sec" href="#entrar" id="logout">Salir</a></div></div></div>`;
   $('#logout').addEventListener('click',async e=>{e.preventDefault();await sb.auth.signOut();});return}
  const pend=pwReqGet();if(pend&&mode!=='forgot')mode='forgot';
- const pitch=`<div class="pitch"><p class="crumb">Gratis · en español · Cisco, Aruba y Juniper</p><h1>Practica redes como si ya trabajaras en ello</h1><p>Tickets de verdad, labs en consola y un cuarto de telecom en 3D. Empiezas desde qué es un frame y terminas resolviendo fallas en switches de tres fabricantes.</p>
- <svg viewBox="0 0 560 150" aria-hidden="true"><path class="lkx" d="M70 75H280H490" stroke="var(--ok)" stroke-width="3" fill="none"/><path d="M70 75H280H490" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="2 22" style="animation:flow 1.2s linear infinite"/>${glyph('pc',70,70,'done')}${glyph('pair',280,75,'done')}${glyph('pc',490,70,'open')}<text x="70" y="130" text-anchor="middle" class="small" fill="var(--mut)" font-size="12">PC-A</text><text x="280" y="130" text-anchor="middle" fill="var(--mut)" font-size="12">SW1 · SW2</text><text x="490" y="130" text-anchor="middle" fill="var(--mut)" font-size="12">PC-B</text></svg>
+ const pitch=`<div class="pitch"><p class="crumb">Gratis · en español · 3 fabricantes</p><h1>Practica redes como si ya trabajaras en ello</h1><p>Tickets de verdad, labs en consola y un cuarto de telecom en 3D. Empiezas desde qué es un frame y terminas resolviendo fallas en switches de tres fabricantes.</p>
+ <figure class="pdemo"><button type="button" class="pplay" aria-label="Ver el video de 35 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button><video playsinline preload="none" poster="/media/demo/poster.jpg" aria-label="Video: qué es PacketPath y cómo se ve por dentro"><source src="/media/demo/demo.mp4" type="video/mp4"></video><figcaption>35 s · Qué es PacketPath y cómo se ve por dentro</figcaption></figure>
  <div class="pst3"><span><b>${Object.keys(LES).length}</b>lecciones</span><span><b>${Object.keys(LABS).filter(k=>!LABS[k].sim&&!LABS[k].place).length+Object.keys(window.D3||{}).length}</b>labs</span><span><b>${NREAL()}</b>zonas con certificado</span></div><div id="ptst" class="ptsts"></div><p class="small pteam"><a href="/equipos/">¿Eres escuela o empresa? Usa PacketPath con tu grupo →</a></p></div>`;
- const foot=`<p class="small alinks"><a href="#ayuda">Ayuda y preguntas frecuentes</a> · <a href="#privacidad">Aviso de privacidad</a></p>`;
+ const foot=`<p class="small alinks"><a href="#ayuda">Ayuda y preguntas frecuentes</a> · <a href="#privacidad">Aviso de privacidad</a></p>${socLinks()}`;
  if(mode==='forgot'){
   v.innerHTML=`<div class="authw">${pitch}<div class="auth"><h2>Recupera tu contraseña</h2><div id="pwbox"></div><button class="guest" id="pwback" style="background:none;border:0;cursor:pointer;width:100%;text-decoration:underline">Volver a entrar</button>${foot}</div></div>`;
   $('#pwback').addEventListener('click',()=>{clearTimeout(pwTimer);v.dataset.mode='login';if(pwReqGet()&&pwReqGet().done)pwReqSet(null);renderEntrar()});
@@ -1791,6 +1791,7 @@ function renderEntrar(){
  v.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{v.dataset.mode=b.dataset.m;renderEntrar()}));
  $('#forgot')?.addEventListener('click',()=>{v.dataset.mode='forgot';v.dataset.em=$('#ae').value.trim();renderEntrar()});
  tstPublic($('#ptst'));
+ $('.pplay')?.addEventListener('click',e=>{const f=e.currentTarget.parentElement,vd=f.querySelector('video');f.classList.add('on');vd.controls=true;vd.play().catch(()=>{})});
  $('#guest').addEventListener('click',()=>{guest=true;try{sessionStorage.setItem('labred_guest','1')}catch(e){}});
  $('#af').addEventListener('submit',async e=>{e.preventDefault();const em=$('#ae').value.trim(),pw=$('#ap').value,msg=$('#amsg'),bt=$('#ab');msg.style.color='';
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg.textContent='Escribe un correo válido.';return}
@@ -1971,7 +1972,7 @@ async function renderInstructor(){
 }
 
 /* ---------- ayuda y privacidad ---------- */
-const FAQ=[
+var FAQ=[
  ['Empezar',[
   ['¿Cómo avanzo?','Tu red es un mapa de tickets. Cada ticket tiene una lección, un quiz y una explicación con tus palabras. Cuando cierras un ticket se enciende un equipo en tu mapa y se abre el siguiente. Al final de cada zona presentas su certificación.'],
   ['¿Qué es el examen de ubicación?','Si ya sabes algo de redes, el examen de ubicación te deja saltar lo que ya dominas. Es opcional y solo se presenta una vez (tu instructor lo puede reiniciar).'],
@@ -1995,7 +1996,11 @@ const FAQ=[
  ['Cuenta',[
   ['Olvidé mi contraseña','En la pantalla de entrar toca "Olvidé mi contraseña". Tu instructor aprueba la solicitud y la contraseña temporal te aparece en esa misma página. Al entrar te pide poner una nueva.'],
   ['Algo no funciona','Abre el menú Más y toca Feedback. Cuéntanos qué pasó y en qué pantalla: lo leemos todo.']]]];
-function renderAyuda(){const v=$('#v-ayuda');v.innerHTML=`<header class="band hero"><div class="in"><p class="crumb"><a href="${uid||guest?'#mapa':'#entrar'}">${uid||guest?'Mi red':'Entrar'}</a> / ayuda</p><h1>Ayuda y preguntas frecuentes</h1><p>Cómo funciona PacketPath, en corto. Si tu duda no está aquí, usa Feedback (en el menú Más) o pregúntale a tu instructor.</p></div></header>
+/* ---------- contacto y redes ---------- */
+var CONTACT={mail:'packetpathacademy@gmail.com',ig:'https://www.instagram.com/packetpathacademy/',tt:'https://www.tiktok.com/@packetpathacademy'};
+function socLinks(){const I={ig:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>',tt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 3c.4 2.6 2.2 4.3 5 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>'};
+ return `<p class="soc"><a href="${CONTACT.ig}" target="_blank" rel="noopener" aria-label="Instagram @packetpathacademy">${I.ig}<span>Instagram</span></a><a href="${CONTACT.tt}" target="_blank" rel="noopener" aria-label="TikTok @packetpathacademy">${I.tt}<span>TikTok</span></a><a href="mailto:${CONTACT.mail}" aria-label="Correo ${CONTACT.mail}">${I.mail}<span>${CONTACT.mail}</span></a></p>`}
+function renderAyuda(){const v=$('#v-ayuda');v.innerHTML=`<header class="band hero"><div class="in"><p class="crumb"><a href="${uid||guest?'#mapa':'#entrar'}">${uid||guest?'Mi red':'Entrar'}</a> / ayuda</p><h1>Ayuda y preguntas frecuentes</h1><p>Cómo funciona PacketPath, en corto. Si tu duda no está aquí, usa Feedback (en el menú Más), pregúntale a tu instructor o escríbenos a <a href="mailto:${CONTACT.mail}">${CONTACT.mail}</a>.</p></div></header>
  <div class="lecw faq">${FAQ.map(([t,qs])=>`<h2>${esc(t)}</h2>${qs.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}`).join('')}<p class="small" style="margin-top:24px"><a href="#privacidad">Aviso de privacidad</a></p></div>`}
 function renderAcerca(){const v=$('#v-acerca'),P=[['Aprende','Lecciones cortas con historias de oficina, conceptos claros y el vocabulario en inglés del trabajo.','book'],['Practica','Consolas de Cisco, Aruba y Juniper. Cada lab se califica por el resultado: si el ping no pasa, no está listo.','term'],['Certifica','Un examen por zona con lab sin ayuda y un certificado verificable que puedes agregar a LinkedIn.','cert'],['Compite','Ranking, ligas, duelos e incidentes en vivo para practicar todos los días.','trophy']];
  v.innerHTML=`<header class="band hero"><div class="in"><p class="crumb"><a href="${uid||guest?'#mapa':'#entrar'}">${uid||guest?'Mi red':'Entrar'}</a> / acerca de</p><h1>Acerca de PacketPath</h1><p>Aprende redes configurando, no memorizando.</p></div></header>
