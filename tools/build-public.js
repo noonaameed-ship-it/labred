@@ -184,7 +184,7 @@ f.addEventListener('submit',e=>{e.preventDefault();go()});go();
     ['Prioridad de STP (ser root)', 'spanning-tree vlan 10 priority 4096', 'spanning-tree priority 1\n(multiplica por 4096)', 'set protocols rstp bridge-priority 4k'],
     ['Puerto de usuario (edge)', 'spanning-tree portfast\nspanning-tree bpduguard enable', 'spanning-tree port-type admin-edge\nspanning-tree bpdu-guard', 'set protocols rstp interface ge-0/0/1 edge\nset protocols rstp bpdu-block-on-edge'],
     ['Ver Spanning Tree', 'show spanning-tree', 'show spanning-tree', 'show spanning-tree bridge\nshow spanning-tree interface'],
-    ['LAG con LACP', 'interface range g0/23 - 24\n channel-group 1 mode active', 'interface lag 1\n no shutdown\n lacp mode active\ninterface 1/1/23\n lag 1', 'set chassis aggregated-devices ethernet device-count 1\nset interfaces ge-0/0/23 ether-options 802.3ad ae0\nset interfaces ae0 aggregated-ether-options lacp active'],
+    ['LAG con LACP', 'interface range g0/23 - 24\n channel-group 1 mode active', 'interface lag 1\n no shutdown\n no routing\n lacp mode active\n vlan trunk allowed 10,20\ninterface 1/1/23\n no shutdown\n lag 1', 'set chassis aggregated-devices ethernet device-count 1\nset interfaces ge-0/0/23 ether-options 802.3ad ae0\nset interfaces ae0 aggregated-ether-options lacp active\nset interfaces ae0 unit 0 family ethernet-switching interface-mode trunk'],
     ['Ver el LAG', 'show etherchannel summary', 'show lacp interfaces', 'show lacp interfaces']];
   const td = c => `<td><pre>${esc(c)}</pre></td>`;
   write('herramientas/comandos-cisco-aruba-juniper/index.html', toolWrap(TOOLS[2], `
