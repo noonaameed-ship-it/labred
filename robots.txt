@@ -4,3 +4,4 @@ Disallow: /supabase/
 Disallow: /tools/
 
 Sitemap: https://packetpath.com.mx/sitemap.xml
+Disallow: /media/
