@@ -1641,3 +1641,10 @@ body.noauth #hud{justify-content:flex-end!important}body.noauth #hud .chips{marg
 #v-practica main.band{padding-top:6px}
 @media(max-width:640px){.frow{grid-template-columns:1fr auto;grid-template-areas:"t b" "n g";row-gap:4px}.frow .btnl{width:auto;padding:8px 14px}.frn b{font-size:15px}.frv button{padding:6px 14px;min-height:36px}}
 @media(max-width:560px){.errl{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;padding:4px 5px}.errout{overflow-x:visible}}
+/* casos de cliente: confianza y reseña */
+.s3mood{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font:600 12px 'IBM Plex Sans',sans-serif;color:var(--mc)}
+.s3mood i{display:inline-block;width:70px;height:6px;border-radius:3px;background:#24332f;overflow:hidden}.s3mood i b{display:block;height:100%;background:var(--mc);transition:width .4s}
+.s3rev{background:#101a18;border:1px solid #2a3c39;border-radius:10px;padding:10px 12px;margin:6px 0 10px}
+.s3stars{font-size:24px;color:#f5b300;letter-spacing:2px}.s3stars i{font-style:normal;color:#3a4a46}
+.s3rev blockquote{margin:6px 0 4px;font-size:15px;line-height:1.45;color:#e3ebe8}.s3rev cite{display:block;font-size:12.5px;color:#9fb3ad;margin-top:4px;font-style:normal}
+.s3rev .small{margin:4px 0 0;color:#9fb3ad}

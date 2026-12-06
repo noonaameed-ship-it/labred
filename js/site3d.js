@@ -19,7 +19,7 @@ const prog={get(){try{if(window.PP3D)return window.PP3D.get();return JSON.parse(
  set(id,stars){try{if(/^v/.test(id)){const p=this.get();p[id]=Math.max(p[id]||0,stars);if(window.PP3D)window.PP3D.done(id,stars);else localStorage.setItem('pp3d',JSON.stringify(p));const pr=[['v1','v2'],['v3','v4'],['v5','v6']].map(x=>Math.min(p[x[0]]||0,p[x[1]]||0));const best=Math.max(...pr);if(best>=70&&window.PP3D)window.PP3D.done('d5c',best);return}if(window.PP3D)return window.PP3D.done(id,stars);const p=this.get();p[id]=Math.max(p[id]||0,stars);localStorage.setItem('pp3d',JSON.stringify(p))}catch(e){}}};
 
 let S=null;
-const UNL={t1:'d0b',c1:'d3b',c2:'d5b',c3:'d3b'};
+const UNL={t1:'d0b',c1:'d3b',c2:'d5b',c3:'d3b',c4:'d7a'};
 const isOpen=id=>{try{if(!window.PP3D)return true;if(/^d/.test(id))return window.PP3D.open(id);if(/^v/.test(id))return window.PP3D.open('d5c')||!!(window.PP3D.grant&&window.PP3D.grant(id));return!UNL[id]||window.PP3D.passed(UNL[id])}catch(e){return true}};
 const lockTxt=id=>/^v/.test(id)?'Se abre al llegar al ticket 3D-5C de la Zona 5':/^d/.test(id)?'Se abre cuando llegues a este ticket en tu mapa':'Se abre al aprobar '+(UNL[id]||'').replace(/^d(\d)(.)/,(m,z,l)=>'el Lab 3D-'+z+l.toUpperCase());
 const PASS3=70;const scoreStars=sc=>sc>=90?3:sc>=80?2:sc>=70?1:0;
@@ -189,7 +189,7 @@ export function mount(view,start){
  // ---------- misiones ----------
  const task=view.querySelector('#s3task'),con=view.querySelector('#s3con'),cout=view.querySelector('#s3out'),cin=view.querySelector('#s3cmd'),cpr=view.querySelector('#s3pr'),hp=view.querySelector('#s3hp'),tp=view.querySelector('#s3tp'),openB=view.querySelector('#s3open');
  S.V=getV();
- const env={cabled:(dev,g)=>{const P=S.ports[dev+':'+g];return!!(P&&P.cable)},get devs(){return[S.D.CORE,S.D.ACC1,S.D.ACC2]},get D(){return S.D},link:(a,b)=>S.cables.some(c=>key(c.a,c.b)===key(a,b)),lagPeerOk:(d,g,m)=>m==='active'||m==='passive'};
+ const env={cabled:(dev,g)=>{const P=S.ports[dev+':'+g];return!!(P&&P.cable)},get devs(){return[S.D.CORE,S.D.ACC1,S.D.ACC2]},get D(){return S.D},get cables(){return S.cables},link:(a,b)=>S.cables.some(c=>key(c.a,c.b)===key(a,b)),lagPeerOk:(d,g,m)=>m==='active'||m==='passive'};
  const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
  function conDev(){const c=S.ports['LAP:USB'].cable;if(!c)return null;const o=c.a==='LAP:USB'?c.b:c.a;return o.split(':')[0]}
  function print(lines){for(const l of lines){const d=document.createElement('div');if(typeof l==='string')d.textContent=l;else{d.textContent=l.t;d.className=l.c||''}cout.appendChild(d)}cout.scrollTop=cout.scrollHeight}
@@ -226,7 +226,7 @@ export function mount(view,start){
  function load(i){if(S.rpg&&S.rpg.on)S.rpg.stop();loadM(MIS[i])}
  function loadM(m){const i=MIS.indexOf(m);S.mis=m;S.hint=0;S.wrong=0;drop();selCable(null);closeCon();cout.innerHTML='';for(const c of S.cables.slice())rmCable(c);
   if(m.v)S.V=m.v;else S.V=getV();view.querySelectorAll('[data-ven]').forEach(x=>{x.classList.toggle('on',x.dataset.ven===S.V);x.disabled=!!m.v});{const sb=view.querySelector('[data-cab="stack"]');if(sb)sb.hidden=!m.stack}
-  S.D={CORE:mkDev('CORE',S.V),CORE2:mkDev('CORE2',S.V),ACC1:mkDev('ACC1',S.V),ACC2:mkDev('ACC2',S.V)};m.cfg&&m.cfg(S.D);
+  S.D={CORE:mkDev('CORE',S.V),CORE2:mkDev('CORE2',S.V),ACC1:mkDev('ACC1',S.V),ACC2:mkDev('ACC2',S.V)};m.cfg&&m.cfg(S.D);{const L2=S.labels.find(l=>l.obj===devs.CORE2);if(L2)L2.el.textContent=/^d7|^c-c4/.test(m.id||'')?'CORE2 · SUCURSAL':'CORE2'}
   (m.pre==='ticket'?ticketPre():m.pre).forEach(([a,b,t])=>addCable(a,b,t));
   view.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===i));S.won=false;
   say('Misión: '+m.t+'. '+(m.req.length>1||!m.con?'Elige el cable y toca un puerto.':'Conecta la laptop a la consola de '+m.con+'.'));check(true);
@@ -255,7 +255,7 @@ export function mount(view,start){
  view.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>load(+b.dataset.m)));
  view.querySelectorAll('[data-ven]').forEach(b=>b.addEventListener('click',()=>{S.V=b.dataset.ven;try{localStorage.setItem('pp3dv',S.V)}catch(e){}view.querySelectorAll('[data-ven]').forEach(x=>x.classList.toggle('on',x===b));load(MIS.indexOf(S.mis))}));
  [hemi,dl,fl2].forEach(l=>l.userData.base=l.intensity);S.cleanup=[];
- S.rpg=initRPG({THREE,scene,cam,ctl,canvas,stage,view,S,lbl,say,loadM,fly,VIEWS,sfx,dark,lights:[hemi,dl,fl2],task,prog:(id,sc)=>{prog.set(id,sc);const b=view.querySelector(`[data-case="${CASES.findIndex(c=>c.id===id)}"] em`);if(b)b.textContent=(sc>=70?'✓ ':'✗ ')+sc},onUnmount:f=>S.cleanup.push(f),loadFirst:()=>load(0)});
+ S.rpg=window.__s3rpg=initRPG({THREE,scene,cam,ctl,canvas,stage,view,S,lbl,say,loadM,fly,VIEWS,sfx,dark,lights:[hemi,dl,fl2],task,prog:(id,sc)=>{prog.set(id,sc);const b=view.querySelector(`[data-case="${CASES.findIndex(c=>c.id===id)}"] em`);if(b)b.textContent=(sc>=70?'✓ ':'✗ ')+sc},onUnmount:f=>S.cleanup.push(f),loadFirst:()=>load(0)});
  view.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{view.querySelectorAll('[data-m],[data-case]').forEach(x=>x.classList.toggle('on',x===b));drop();selCable(null);closeCon();S.rpg.start(CASES[+b.dataset.case]);stage.scrollIntoView({block:'start',behavior:'smooth'})}));
  if(/^z\d$/.test(start||''))start='d'+start[1]+'a';if(start==='d5c'){const vv=getV();start={aruba:'v1',cisco:'v3',juniper:'v5'}[vv]}const ci=CASES.findIndex(c=>c.id===start&&isOpen(c.id));if(ci>=0){load(0);S.rpg.start(CASES[ci]);setTimeout(()=>stage.scrollIntoView({block:'start',behavior:'smooth'}),300)}const si=ci>=0?-2:MIS.findIndex(m=>m.id===start&&isOpen(m.id)),first=MIS.findIndex(m=>!m.v&&isOpen(m.id)&&(/^d/.test(m.id)?!(done[m.id]>=PASS3):!done[m.id]));const anyOpen=MIS.some(m=>isOpen(m.id)),lastOpen=MIS.map(m=>isOpen(m.id)).lastIndexOf(true);if(si!==-2)load(si>=0?si:first>=0?first:Math.max(0,lastOpen));if(!anyOpen&&ci<0){stage.insertAdjacentHTML('beforeend','<div class="s3help"><div><h3>🔒 Tus labs 3D se abren conforme avanzas</h3><p>Cada zona tiene dos labs 3D justo antes de su certificación. El primero, <b>3D-0A</b>, se abre al terminar los tickets de la Zona 0.</p><p class="small">Mientras tanto, puedes ver el cuarto de telecom: gira y acerca para conocer los racks.</p><a class="btn" href="#mapa">Ir a mi mapa</a> <button class="btnl" onclick="this.closest(\'.s3help\').remove()">Solo ver el cuarto</button></div></div>')}if(si>=0)setTimeout(()=>stage.scrollIntoView({block:'start',behavior:'smooth'}),300);
  // ---------- ciclo ----------

@@ -8,7 +8,7 @@ function pif(v,s){s=s.toLowerCase().replace(/\s+/g,'');let m;
  if(m=/^ge-0\/0\/(\d+)$/.exec(s))return +m[1]<=23?'Gi0/'+(+m[1]+1):null;if(m=/^xe-0\/1\/(\d+)$/.exec(s))return +m[1]<=3?'Te0/'+(+m[1]+1):null;if(m=/^ae(\d+)$/.exec(s))return'Po'+(+m[1]);return null}
 const ALLG=[...Array(24)].map((_,i)=>'Gi0/'+(i+1)).concat([1,2,3,4].map(n=>'Te0/'+n));
 const clone=o=>JSON.parse(JSON.stringify(o));
-const CORE_F=['host','vlans','ifs','lags','svi','gw','stp','aecount','l3','jx','vcpre','vcm'];
+const CORE_F=['host','vlans','ifs','lags','svi','gw','stp','aecount','l3','jx','vcpre','vcm','z7'];
 export function mkDev(name,v){const d={name,v,host:v==='cisco'?'Switch':'switch',vlans:{1:'default'},ifs:{},lags:{},svi:{},gw:null,stp:{mode:v==='cisco'?'pvst':v==='aruba'?'off':'rstp',prio:{}},aecount:0,l3:{},jx:{},vcpre:false,vcm:{},vsf:{mem:{},sec:null,split:null,num:1,renum:false},vsx:{isl:null,role:null,kp:null,ks:null},swp:{},svl:{dom:null,links:{},dad:{},rel:false},vcp:{},pend:null,saved:true,mode:v==='cisco'?'exec':v==='aruba'?'priv':'op',ctx:null,cand:null,ran:{},hist:[]};return d}
 export function IF(d,g){return d.ifs[g]||(d.ifs[g]={mode:null,access:1,allowed:null,native:1,desc:'',up:d.v!=='aruba',lag:null,lagMode:null,fam:false})}
 export const RI=(d,g)=>d.ifs[g]||{mode:null,access:1,allowed:null,native:1,desc:'',up:d.v!=='aruba',lag:null,lagMode:null};
@@ -31,15 +31,15 @@ const ipok=s=>/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(s)&&s.split('.
 const m2l=m=>{if(!ipok(m))return null;const b=m.split('.').map(x=>(+x).toString(2).padStart(8,'0')).join('');return /^1*0*$/.test(b)?b.indexOf('0')<0?32:b.indexOf('0'):null};
 const l2m=l=>[0,1,2,3].map(i=>{const b=Math.max(0,Math.min(8,l-i*8));return 256-Math.pow(2,8-b)}).join('.');
 export function prompt(d){const h=d.host;if(d.v==='juniper')return'admin@'+h+(d.mode==='cfg'?'#':'>');
- if(d.v==='cisco')return h+{exec:'>',priv:'#',conf:'(config)#',if:'(config-if)#',range:'(config-if-range)#',vlan:'(config-vlan)#',svl:'(config-stackwise-virtual)#'}[d.mode];
- return h+{vsfm:'(vsf-member-'+d.ctx+')#',vsx:'(config-vsx)#',priv:'#',conf:'(config)#',if:d.ctx&&/^Po/.test(d.ctx[0])?'(config-lag-if)#':d.ctx&&/^Vl/.test(d.ctx[0])?'(config-if-vlan)#':'(config-if)#',vlan:'(config-vlan-'+(d.ctx||'')+')#'}[d.mode]}
+ if(d.v==='cisco')return h+{rtr:'(config-router)#',exec:'>',priv:'#',conf:'(config)#',if:'(config-if)#',range:'(config-if-range)#',vlan:'(config-vlan)#',svl:'(config-stackwise-virtual)#'}[d.mode];
+ return h+{ospf:'(config-ospf-1)#',vsfm:'(vsf-member-'+d.ctx+')#',vsx:'(config-vsx)#',priv:'#',conf:'(config)#',if:d.ctx&&/^Po/.test(d.ctx[0])?'(config-lag-if)#':d.ctx&&/^Vl/.test(d.ctx[0])?'(config-if-vlan)#':'(config-if)#',vlan:'(config-vlan-'+(d.ctx||'')+')#'}[d.mode]}
 export function banner(d){if(d.v==='cisco')return['','Press RETURN to get started.','',U('[tutor] Consola por cable de consola: 9600 baudios, 8N1. Escribe ? para ver los comandos.')];
  if(d.v==='aruba')return['','(C) Copyright 2017-2026 Hewlett Packard Enterprise Development LP','','We\'d like to keep you up to date about:','  * Software feature updates','','switch login: admin','Password:',U('[tutor] En el laboratorio el usuario admin no tiene contraseña. Escribe ? para ver los comandos.')];
  return['','--- JUNOS 23.4R2 Kernel 64-bit','',U('[tutor] Ya estás en la CLI de Junos (modo operativo, >). Escribe ? para ver los comandos.')]}
 // ---------- ejecutar ----------
 export function run(d,line,env){line=line.trim();const out=[];if(d.pend){const P=d.pend;d.pend=null;d.hist.push(line);if(/^(y|yes|s|si|sí|)$/i.test(line)){P.f(out)}else out.push('Cancelado.');return out}if(!line)return out;d.hist.push(line);
  if(line==='?'||/\s\?$/.test(line))return help(d);
- try{if(d.v==='cisco')cisco(d,line,env,out);else if(d.v==='aruba')aruba(d,line,env,out);else junos(d,line,env,out)}catch(e){out.push(E('% Error interno: '+e.message))}
+ try{if(z7run(d,line,env,out))return out;if(d.v==='cisco')cisco(d,line,env,out);else if(d.v==='aruba')aruba(d,line,env,out);else junos(d,line,env,out)}catch(e){out.push(E('% Error interno: '+e.message))}
  return out}
 function help(d){const H={cisco:{exec:['enable','show interfaces status','show vlan brief'],priv:['configure terminal','show running-config','show vlan brief','show interfaces status','show interfaces trunk','show ip interface brief','show ip route','show spanning-tree','show etherchannel summary','write memory','disable'],conf:['hostname <nombre>','vlan <id>','interface <puerto>','interface range <puertos>','interface vlan <id>','interface port-channel <n>','ip routing','ip route 0.0.0.0 0.0.0.0 <ip>','ip default-gateway <ip>','spanning-tree mode rapid-pvst','spanning-tree vlan <lista> priority <n>','spanning-tree vlan <lista> root primary','end','do <comando>'],vlan:['name <nombre>','exit'],if:['switchport mode access|trunk','switchport access vlan <id>','switchport trunk allowed vlan <lista>','switchport trunk native vlan <id>','channel-group <n> mode active|passive|on','description <texto>','shutdown / no shutdown','ip address <ip> <máscara>','ip helper-address <ip>','exit','end']},
  aruba:{priv:['configure terminal','show running-config','show vlan','show interface brief','show lacp interfaces','show spanning-tree','show ip interface brief','show ip route','write memory'],conf:['hostname <nombre>','vlan <id>','interface <1/1/N>','interface lag <n>','interface vlan <id>','ip route 0.0.0.0/0 <gateway>','dhcp-relay','spanning-tree','spanning-tree priority <0-15>','end'],vlan:['name <nombre>','exit'],if:['no shutdown','vlan access <id>','vlan trunk native <id>','vlan trunk allowed <lista>','lag <n>','lacp mode active|passive','description <texto>','ip address <ip>/<prefijo>','ip helper-address <ip>','exit','end']},
@@ -102,13 +102,13 @@ let env0={cabled:()=>true};
 const longIf=g=>g.replace(/^Gi/,'GigabitEthernet').replace(/^Te/,'TenGigabitEthernet').replace(/^Po/,'Port-channel');
 function rt3(d){const o=[],l3=Object.values(d.l3||{}).map(Number),net=(ip,len)=>{const n=ip.split('.').reduce((a,b)=>a*256+(+b),0),m=len?Math.floor(n/Math.pow(2,32-len))*Math.pow(2,32-len):0;return[24,16,8,0].map(b=>Math.floor(m/Math.pow(2,b))%256).join('.')};
  for(const v of Object.keys(d.svi)){const x=d.svi[v];if(!x.ip||!x.up)continue;if(d.v==='juniper'&&!l3.includes(+v))continue;o.push({net:net(x.ip,x.len),len:x.len,ip:x.ip,via:d.v==='cisco'?'Vlan'+v:d.v==='aruba'?'vlan'+v:'irb.'+v})}return o}
-function routeShow(d,out){d.ran.route=1;const R=rt3(d);
+function routeShow(d,out){d.ran.route=1;const R=rt3(d),X=z7routes(d);
  if(d.v==='cisco'){if(!d.iprt){out.push(d.gw?'Default gateway is '+d.gw:'Default gateway is not set','','Host               Gateway           Last Use    Total Uses  Interface','ICMP redirect cache is empty',U('[tutor] El ruteo IP está apagado: el switch se porta como una PC con gateway. Para rutear entre VLAN: ip routing.'));return}
   out.push('Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP','       * - candidate default, U - per-user static route','',d.gw?'Gateway of last resort is '+d.gw+' to network 0.0.0.0':'Gateway of last resort is not set','');if(d.gw)out.push('S*    0.0.0.0/0 [1/0] via '+d.gw);
-  R.forEach(r=>out.push('      '+r.net+'/'+r.len+' is variably subnetted, 2 subnets, 2 masks','C        '+r.net+'/'+r.len+' is directly connected, '+r.via,'L        '+r.ip+'/32 is directly connected, '+r.via));return}
- if(d.v==='aruba'){out.push('','Displaying ipv4 routes selected for forwarding','',"'[x/y]' denotes [distance/metric]",'');if(d.gw)out.push('0.0.0.0/0, vrf default','\tvia  '+d.gw+',  [1/0],  static');R.forEach(r=>out.push(r.net+'/'+r.len+', vrf default','\tvia  '+r.via+',  [0/0],  connected',r.ip+'/32, vrf default','\tvia  '+r.via+',  [0/0],  local'));return}
+  R.forEach(r=>out.push('      '+r.net+'/'+r.len+' is variably subnetted, 2 subnets, 2 masks','C        '+r.net+'/'+r.len+' is directly connected, '+r.via,'L        '+r.ip+'/32 is directly connected, '+r.via));X.forEach(r=>out.push(r.k==='S'?'S        '+r.net+'/'+r.len+' [1/0] via '+r.nh:'O        '+r.net+'/'+r.len+' [110/2] via '+r.nh+', 00:02:14, '+r.via));return}
+ if(d.v==='aruba'){out.push('','Displaying ipv4 routes selected for forwarding','',"'[x/y]' denotes [distance/metric]",'');if(d.gw)out.push('0.0.0.0/0, vrf default','\tvia  '+d.gw+',  [1/0],  static');R.forEach(r=>out.push(r.net+'/'+r.len+', vrf default','\tvia  '+r.via+',  [0/0],  connected',r.ip+'/32, vrf default','\tvia  '+r.via+',  [0/0],  local'));X.forEach(r=>out.push(r.net+'/'+r.len+', vrf default','\tvia  '+r.nh+',  '+(r.k==='S'?'[1/0],  static':'[110/2],  ospf')));return}
  const n=R.length*2+(d.gw?1:0);out.push('','inet.0: '+n+' destinations, '+n+' routes ('+n+' active, 0 holddown, 0 hidden)','+ = Active Route, - = Last Active, * = Both','');if(d.gw)out.push('0.0.0.0/0'.padEnd(19)+'*[Static/5] 00:03:10','                    >  to '+d.gw);
- R.forEach(r=>out.push((r.net+'/'+r.len).padEnd(19)+'*[Direct/0] 00:12:41','                    >  via '+r.via,(r.ip+'/32').padEnd(19)+'*[Local/0] 00:12:41','                       Local via '+r.via))}
+ R.forEach(r=>out.push((r.net+'/'+r.len).padEnd(19)+'*[Direct/0] 00:12:41','                    >  via '+r.via,(r.ip+'/32').padEnd(19)+'*[Local/0] 00:12:41','                       Local via '+r.via));X.forEach(r=>out.push((r.net+'/'+r.len).padEnd(19)+(r.k==='S'?'*[Static/5] 00:02:14':'*[OSPF/10] 00:02:14, metric 2'),'                    >  to '+r.nh+' via '+r.via))}
 function cShow(d,what,env,out,doCmd){env0=env;const w=what.toLowerCase().split(/\s+/),k=(...p)=>p.every((x,i)=>w[i]&&x.startsWith(w[i]))&&w.length===p.length;
  if(k('running-config')||k('run'))return out.push(...cRun(d));
  if(k('vlan','brief')||k('vlan')){d.ran.vlan=1;out.push('','VLAN Name                             Status    Ports','---- -------------------------------- --------- -------------------------------');for(const v of Object.keys(d.vlans).map(Number).sort((a,b)=>a-b)){const ps=ALLG.filter(g=>{const e=eff(d,g);return e.mode!=='trunk'&&!(RI(d,g).lag!=null)&&(e.access||1)===v}).map(g=>pn('cisco',g));const ch=[];for(let i=0;i<Math.max(1,ps.length);i+=4)ch.push(ps.slice(i,i+4).join(', '));ch.forEach((c,i)=>out.push(i?' '.repeat(48)+c:String(v).padEnd(5)+d.vlans[v].slice(0,32).padEnd(33)+'active    '+c))}return}
@@ -131,7 +131,7 @@ function cRun(d){const r=['Building configuration...','','Current configuration 
  for(const n of Object.keys(d.lags)){const L=d.lags[n];r.push('interface Port-channel'+n);if(L.mode)r.push(' switchport mode '+L.mode);if(L.mode==='trunk'&&L.allowed)r.push(' switchport trunk allowed vlan '+vlist(L.allowed));if(L.native!==1)r.push(' switchport trunk native vlan '+L.native);r.push('!')}
  for(const g of ALLG){const i=d.ifs[g];r.push('interface '+longIf(g));if(i){if(i.desc)r.push(' description '+i.desc);if(i.mode==='access'||(i.mode==null&&i.access!==1))r.push(' switchport access vlan '+i.access);if(i.mode)r.push(' switchport mode '+i.mode);if(i.allowed)r.push(' switchport trunk allowed vlan '+vlist(i.allowed));if(i.native!==1)r.push(' switchport trunk native vlan '+i.native);if(i.lag!=null)r.push(' channel-group '+i.lag+' mode '+i.lagMode);if(!i.up)r.push(' shutdown')}r.push('!')}
  r.push('interface Vlan1',' no ip address','!');for(const v of Object.keys(d.svi)){const s=d.svi[v];r.push('interface Vlan'+v,s.ip?' ip address '+s.ip+' '+l2m(s.len):' no ip address');if(s.helper)r.push(' ip helper-address '+s.helper);if(!s.up)r.push(' shutdown');r.push('!')}
- if(d.iprt)r.splice(r.findIndex(x=>/^hostname /.test(x))+1,0,'!','ip routing');if(d.gw)r.push(d.iprt?'ip route 0.0.0.0 0.0.0.0 '+d.gw:'ip default-gateway '+d.gw,'!');r.push('end');return r}
+ if(d.iprt)r.splice(r.findIndex(x=>/^hostname /.test(x))+1,0,'!','ip routing');if(d.gw)r.push(d.iprt?'ip route 0.0.0.0 0.0.0.0 '+d.gw:'ip default-gateway '+d.gw,'!');r.push(...z7cfgLines(d));r.push('end');return r}
 /* ===== STP compartido ===== */
 export function stpShow(d,env){const r=[];const vs=Object.keys(d.vlans).map(Number).filter(v=>v!==1&&v<999).concat([]).slice(0,4);const all=env.devs;
  if(d.v==='aruba'&&d.stp.mode==='off')return[U('[tutor] Spanning Tree está apagado en este switch. Se enciende con: spanning-tree (en configuración).')];
@@ -190,7 +190,7 @@ function aShow(d,what,env,out){const w=what.toLowerCase().split(/\s+/),k=(...p)=
  if(k('running-config')){out.push('Current configuration:','!','hostname '+d.host);if(d.vsf){const V=d.vsf;if(V.split)out.push('vsf split-detect mgmt');if(V.sec)out.push('vsf secondary-member '+V.sec);for(const[n,M]of Object.entries(V.mem)){out.push('vsf member '+n);if(M.type)out.push('    type '+M.type);for(const[l,ps]of Object.entries(M.links))out.push('    link '+l+' '+ps.map(p=>n+'/1/'+p).join(','))}}if(d.stp.mode!=='off'){out.push('spanning-tree');if(d.stp.prio.all!=null)out.push('spanning-tree priority '+d.stp.prio.all/4096)}
   for(const v of Object.keys(d.vlans))out.push('vlan '+v,'    name '+d.vlans[v]);for(const n of Object.keys(d.lags)){const L=d.lags[n];out.push('interface lag '+n,L.up?'    no shutdown':'    shutdown');if(L.lacp)out.push('    lacp mode '+L.lacp);aVl(L,out)}
   for(const g of ALLG){const i=d.ifs[g];if(!i)continue;out.push('interface '+pn('aruba',g));if(i.desc)out.push('    description '+i.desc);out.push(i.up?'    no shutdown':'    shutdown');if(i.lag!=null)out.push('    lag '+i.lag);else aVl(i,out)}
-  for(const v of Object.keys(d.svi)){const s=d.svi[v];out.push('interface vlan '+v);if(s.ip)out.push('    ip address '+s.ip+'/'+s.len);if(s.helper)out.push('    ip helper-address '+s.helper)}if(d.relay)out.push('dhcp-relay');if(d.gw)out.push('ip route 0.0.0.0/0 '+d.gw);return}
+  for(const v of Object.keys(d.svi)){const s=d.svi[v];out.push('interface vlan '+v);if(s.ip)out.push('    ip address '+s.ip+'/'+s.len);if(s.helper)out.push('    ip helper-address '+s.helper)}if(d.relay)out.push('dhcp-relay');if(d.gw)out.push('ip route 0.0.0.0/0 '+d.gw);out.push(...z7cfgLines(d));return}
  if(k('vlan')){d.ran.vlan=1;out.push('','--------------------------------------------------------------------------------','VLAN  Name                              Status  Reason          Type      Interfaces','--------------------------------------------------------------------------------');for(const v of Object.keys(d.vlans).map(Number).sort((a,b)=>a-b)){const ps=ALLG.filter(g=>{const e=eff(d,g);return d.ifs[g]&&(e.mode==='trunk'?(!e.allowed||e.allowed.includes(v)):e.access===v)}).map(g=>pn('aruba',g)).concat(Object.keys(d.lags).filter(n=>{const L=d.lags[n];return L.mode==='trunk'&&(!L.allowed||L.allowed.includes(v))}).map(n=>'lag'+n));out.push(String(v).padEnd(6)+d.vlans[v].slice(0,32).padEnd(34)+'up      ok              static    '+(ps.join(',')||'-'))}return}
  if(k('interface','brief')){d.ran.ifs=1;out.push('--------------------------------------------------------------------------------------------------','Port       Native  Mode   Type           Enabled Status  Reason                  Speed','           VLAN                                                                    (Mb/s)','--------------------------------------------------------------------------------------------------');
   for(const g of ALLG){const i=RI(d,g),e=eff(d,g),u=i.up&&env.cabled(d.name,g);out.push(pn('aruba',g).padEnd(11)+String(e.mode==='trunk'?e.native:e.access).padEnd(8)+(e.mode||'access').padEnd(7)+(g[0]==='T'?'SFP+DA10':'1GbT').padEnd(15)+(i.up?'yes':'no').padEnd(8)+(u?'up':'down').padEnd(8)+(!i.up?'Administratively down':u?'':'Waiting for link').padEnd(24)+(u?(g[0]==='T'?'10000':'1000'):'--'))}
@@ -251,7 +251,7 @@ function jCheck(c){const err=[];const byName=n=>{if(/^\d+$/.test(n))return +n;co
   if(i.mode==='trunk')i.allowed=ids;else{i.mode=i.mode||'access';i.access=ids[0]}};
  for(const g of Object.keys(c.ifs)){const i=c.ifs[g];if(i.lag!=null&&i.fam){err.push(`[edit interfaces ${pn('juniper',g)}]`,`  '${pn('juniper',g)}' is a member of ae${i.lag}: remove 'unit 0' (delete interfaces ${pn('juniper',g)} unit 0)`,'    Aggregated member interfaces cannot have logical units')}fix(i,pn('juniper',g))}
  for(const n of Object.keys(c.lags))fix(c.lags[n],'ae'+n);return err}
-function jConf(c,out){out.push(...jCfgLines(c))}
+function jConf(c,out){out.push(...jCfgLines(c),...z7cfgLines({v:'juniper'},c))}
 function jCfgLines(c){const r=[];r.push('system {','    host-name '+c.host+';','}');if(c.aecount)r.push('chassis {','    aggregated-devices {','        ethernet {','            device-count '+c.aecount+';','        }','    }','}');
  r.push('interfaces {');const ifb=(name,i,isL)=>{r.push('    '+name+' {');if(i.desc)r.push('        description "'+i.desc+'";');if(!i.up)r.push('        disable;');if(i.lag!=null&&!isL)r.push('        ether-options {','            802.3ad ae'+i.lag+';','        }');if(isL&&i.lacp)r.push('        aggregated-ether-options {','            lacp {','                '+i.lacp+';','            }','        }');if(i.native!==1)r.push('        native-vlan-id '+i.native+';');if(i.mode||i.mem)r.push('        unit 0 {','            family ethernet-switching {',...(i.mode?['                interface-mode '+i.mode+';']:[]),...(i.mem?['                vlan {','                    members '+(i.mem.length>1?'[ '+i.mem.join(' ')+' ]':i.mem[0])+';','                }']:[]),'            }','        }');r.push('    }')};
  for(const g of ALLG)if(c.ifs[g])ifb(pn('juniper',g),c.ifs[g]);for(const n of Object.keys(c.lags))ifb('ae'+n,c.lags[n],true);
@@ -317,3 +317,105 @@ function vcShow(d,env){const S=vcState(env),ok=S.vcp&&S.cab&&S.pre;const L=[(d.v
 export function mcPairs(d){const o={};for(const st of Object.keys(d.jx||{})){let m;if(m=/^interfaces (ae\d+) aggregated-ether-options mc-ae (.+)$/.exec(st)){const t=m[2].split(/\s+/);for(let i=0;i+1<t.length;i+=2)o[m[1]+'.'+t[i]]=t[i+1]}if(m=/^interfaces (ae\d+) aggregated-ether-options lacp (system-id|admin-key) (\S+)$/.exec(st))o[m[1]+'.'+m[2]]=m[3].toLowerCase();if(m=/^protocols iccp local-ip-addr (\S+)$/.exec(st))o.local=m[1];if(m=/^protocols iccp peer (\S+) (.+)$/.exec(st)){o.peer=m[1];const t=m[2].split(/\s+/);for(let i=0;i<t.length;i++){if(t[i]==='redundancy-group-id-list')o.rg=t[i+1];if(t[i]==='liveness-detection')o.live=1}}if(m=/^multi-chassis multi-chassis-protection (\S+) interface (ae\d+)$/.exec(st)){o.mcpPeer=m[1];o.mcpIf=m[2]}if(m=/^interfaces ge-0\/0\/21 unit 0 family inet address ([\d.]+)\/\d+$/.exec(st))o.ip=m[1];if(m=/^switch-options service-id (\d+)$/.exec(st))o.sid=m[1]}return o}
 export function iccpUp(env){const a=mcPairs(env.D.CORE),b=mcPairs(env.D.CORE2);return!!(a.local&&b.local&&a.local===a.ip&&b.local===b.ip&&a.peer===b.local&&b.peer===a.local&&a.live&&b.live&&env.link('CORE:Gi0/22','CORE2:Gi0/22'))}
 function iccpShow(d,env){const P=mcPairs(d);if(!P.peer)return[E('error: the iccp subsystem is not running')];const up=iccpUp(env);return['Redundancy Group Information for peer '+P.peer,'  TCP Connection       : '+(up?'Established':'Not Established'),'  Liveliness Detection : '+(up?'Up':'Down'),'Redundancy Group ID          Status','  '+String(P.rg||'-').padEnd(29)+(up?'Up':'Down'),'','Client Application: lacpd','  Redundancy Group IDs Joined: '+(up?P.rg||'-':'None'),'Client Application: MCSNOOPD','  Redundancy Group IDs Joined: '+(up?P.rg||'-':'None')]}
+/* ---------- Zona 7: rutas estáticas y OSPF en la consola 3D ----------
+   Cisco IOS: ip route, router ospf, network … area, passive-interface. Aruba AOS-CX: ip route <prefijo> <nh>, router ospf,
+   area, ip ospf <id> area, ip ospf passive. Junos: routing-options static/router-id, protocols ospf area … interface irb.N [passive]. */
+let envZ=null;
+const n32=ip=>ip.split('.').reduce((a,b)=>a*256+(+b),0);
+const netO=(ip,len)=>{const m=len?Math.floor(n32(ip)/Math.pow(2,32-len))*Math.pow(2,32-len):0;return[24,16,8,0].map(b=>Math.floor(m/Math.pow(2,b))%256).join('.')};
+const inNet=(ip,net,len)=>netO(ip,len)===netO(net,len);
+const aD=a=>/^\d+$/.test(String(a))?[24,16,8,0].map(b=>Math.floor(+a/Math.pow(2,b))%256).join('.'):String(a);
+const areaOk=a=>/^\d+$/.test(a)||ipok(a);
+const Z=d=>{const t=T(d);return t.z7||(t.z7={sr:[],o:null})};
+const ZR=d=>d.z7||{sr:[],o:null};
+const svOn=(d,v)=>{const s=d.svi[v];return!!s&&s.ip&&s.up&&(d.v!=='juniper'||Object.values(d.l3||{}).map(Number).includes(+v))};
+export function z7i(d){const z=ZR(d),o=z.o,r={on:false,rid:null,ifs:[]};if(!o)return r;
+ const sv=Object.keys(d.svi).filter(v=>svOn(d,v)).map(v=>({vid:+v,ip:d.svi[v].ip,len:d.svi[v].len}));
+ r.rid=o.rid||sv.map(x=>x.ip).sort((a,b)=>n32(b)-n32(a))[0]||null;
+ if(d.v==='cisco'){r.on=true;for(const x of sv){let ar=(o.ifA||{})[x.vid];if(ar==null)for(const n of o.nets||[]){const w=n32(n.wild),m=4294967295-w;if(((n32(x.ip)&m)>>>0)===((n32(n.net)&m)>>>0)){ar=n.area;break}}if(ar==null)continue;const nm='Vlan'+x.vid,pas=o.pdef?!(o.nop||[]).includes(x.vid):(o.pas||[]).includes(x.vid);r.ifs.push({...x,area:aD(ar),pas,name:nm})}}
+ else if(d.v==='aruba'){r.on=true;for(const x of sv){const ar=(o.ifA||{})[x.vid];if(ar==null)continue;r.ifs.push({...x,area:aD(ar),pas:o.pdef?(o.ifP||{})[x.vid]!==false:!!(o.ifP||{})[x.vid],noarea:!(o.areas||[]).includes(aD(ar)),name:'vlan'+x.vid})}}
+ else{const A=o.ja||{};if(!Object.keys(A).length)return r;r.on=true;for(const[ar,ifs]of Object.entries(A))for(const[vid,c]of Object.entries(ifs)){const x=sv.find(s=>s.vid===+vid);if(x)r.ifs.push({...x,area:ar,pas:!!c.passive,name:'irb.'+vid})}}
+ return r}
+function l2ok(a,b,vid){const E=envZ;if(!E||!E.cables)return false;const has=(d,g)=>{const i=eff(d,g);return i.up&&(i.mode==='access'&&+i.access===vid||i.mode==='trunk'&&(!i.allowed||i.allowed.includes(vid)))};
+ return E.cables.some(c=>{const[da,ga]=c.a.split(':'),[db,gb]=c.b.split(':');return(da===a.name&&db===b.name&&has(a,ga)&&has(b,gb))||(db===a.name&&da===b.name&&has(a,gb)&&has(b,ga))})}
+export function z7nb(d){const me=z7i(d),out=[];if(!me.on||!envZ)return out;const D=envZ.D||{};
+ for(const o of Object.values(D)){if(!o||o===d)continue;const ot=z7i(o);if(!ot.on)continue;
+  for(const a of me.ifs)for(const b of ot.ifs){if(a.pas||b.pas||a.noarea||b.noarea||a.len!==b.len||!inNet(a.ip,b.ip,a.len)||a.area!==b.area||me.rid===ot.rid)continue;if(!l2ok(d,o,a.vid))continue;out.push({d:o,rid:ot.rid,ip:b.ip,my:a})}}
+ return out}
+function z7why(d){const me=z7i(d),W=me.ifs.filter(i=>i.vid===900)[0];if(!me.on)return'OSPF no está configurado.';if(!svOn(d,900))return'La interfaz del enlace (VLAN 900) no tiene IP o está abajo.';if(!W)return'La interfaz de la VLAN 900 no está dentro de OSPF.';if(W.pas)return'La interfaz de la VLAN 900 es pasiva: no manda hellos.';if(W.noarea)return'El área '+W.area+' no está creada dentro de router ospf.';
+ const D=envZ&&envZ.D||{},o=Object.values(D).find(x=>x&&x!==d&&z7i(x).on);if(!o)return'No hay otro router con OSPF.';if(!l2ok(d,o,900))return'No hay capa 2 hacia el otro router en la VLAN 900: revisa la fibra y que el puerto esté en la VLAN 900.';
+ const Wo=z7i(o).ifs.find(i=>i.vid===900);if(Wo&&Wo.area!==W.area)return'Las áreas no coinciden: aquí '+W.area+', del otro lado '+Wo.area+'.';if(z7i(o).rid===me.rid)return'Router-id duplicado.';return''}
+export function z7routes(d){const o=[],me=ZR(d),conn=rt3(d);for(const s of me.sr||[]){if(conn.some(c=>inNet(s.nh,c.net,c.len)))o.push({k:'S',net:s.net,len:s.len,nh:s.nh,via:(conn.find(c=>inNet(s.nh,c.net,c.len))||{}).via})}
+ for(const n of z7nb(d))for(const i of z7i(n.d).ifs){const net=netO(i.ip,i.len);if(conn.some(c=>c.net===net&&c.len===i.len)||o.some(x=>x.net===net&&x.len===i.len&&x.k==='S'))continue;o.push({k:'O',net,len:i.len,nh:n.ip,via:pn(d.v,'Vl'+n.my.vid)})}
+ return o}
+function z7show(d,w,out){const k=(...p)=>p.every((x,i)=>w[i]&&x.startsWith(w[i]))&&w.length===p.length,v=d.v,me=z7i(d);
+ const nb=k('ip','ospf','neighbor')||k('ip','ospf','neighbors')||(v==='juniper'&&k('ospf','neighbor'));
+ if(nb){d.ran.ospf=1;const N=z7nb(d),why=N.length?'':z7why(d);
+  if(!me.on){out.push(v==='juniper'?E('error: OSPF instance is not running'):'',U('[tutor] '+(why||'OSPF no está configurado.')));return 1}
+  if(v==='cisco')out.push('','Neighbor ID     Pri   State           Dead Time   Address         Interface',...N.map(n=>n.rid.padEnd(16)+'  1   FULL/DR         00:00:35    '+n.ip.padEnd(16)+'Vlan'+n.my.vid));
+  else if(v==='aruba')out.push('','OSPF Process ID 1 VRF default','==============================','','Total Number of Neighbors: '+N.length,'','Neighbor ID      Priority  State             Nbr Address       Interface','-------------------------------------------------------------------------',...N.map(n=>n.rid.padEnd(17)+'1'.padEnd(10)+'FULL/DR'.padEnd(18)+n.ip.padEnd(18)+'vlan'+n.my.vid));
+  else out.push('Address          Interface              State           ID               Pri  Dead',...N.map(n=>n.ip.padEnd(17)+('irb.'+n.my.vid).padEnd(23)+'Full'.padEnd(16)+n.rid.padEnd(17)+'128    35'));
+  if(why)out.push(U('[tutor] Sin vecinos. '+why));return 1}
+ if(k('ip','ospf','interface','brief')||k('ip','ospf','interface')||(v==='juniper'&&k('ospf','interface'))){d.ran.ospf=1;if(!me.on){out.push(U('[tutor] OSPF no está configurado.'));return 1}const N=z7nb(d);
+  out.push(v==='juniper'?'Interface           State   Area            DR ID           BDR ID          Nbrs':'Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C',...me.ifs.map(i=>{const c=N.filter(n=>n.my.vid===i.vid).length;return v==='juniper'?i.name.padEnd(20)+'DR'.padEnd(8)+i.area.padEnd(16)+String(me.rid).padEnd(16)+'0.0.0.0'.padEnd(16)+c:(v==='cisco'?'Vl'+i.vid:'vlan'+i.vid).padEnd(13)+'1'.padEnd(6)+i.area.padEnd(16)+(i.ip+'/'+i.len).padEnd(19)+'1'.padEnd(6)+(i.pas?'DR (pasiva)':c?'DR':'WAIT').padEnd(6)+' '+c+'/'+c}));return 1}
+ return 0}
+export function z7cfgLines(d,c){const z=c?(c.z7||{}):ZR(d),o=z.o,v=d.v,r=[];
+ if(v==='cisco'){for(const s of z.sr||[])r.push('ip route '+s.net+' '+l2m(s.len)+' '+s.nh);if(o){r.push('router ospf 1');if(o.rid)r.push(' router-id '+o.rid);if(o.pdef)r.push(' passive-interface default');for(const x of o.nop||[])r.push(' no passive-interface Vlan'+x);for(const x of o.pas||[])r.push(' passive-interface Vlan'+x);for(const n of o.nets||[])r.push(' network '+n.net+' '+n.wild+' area '+n.area);r.push('!')}return r}
+ if(v==='aruba'){for(const s of z.sr||[])r.push('ip route '+s.net+'/'+s.len+' '+s.nh);if(o){r.push('router ospf 1');if(o.rid)r.push('    router-id '+o.rid);if(o.pdef)r.push('    passive-interface default');for(const a of o.areas||[])r.push('    area '+a);for(const[vid,a]of Object.entries(o.ifA||{}))r.push('interface vlan '+vid,'    ip ospf 1 area '+aD(a),...((o.ifP||{})[vid]?['    ip ospf passive']:[]))}return r}
+ for(const s of z.sr||[])r.push('set routing-options static route '+s.net+'/'+s.len+' next-hop '+s.nh);if(o&&o.rid)r.push('set routing-options router-id '+o.rid);for(const[a,ifs]of Object.entries((o&&o.ja)||{}))for(const[vid,x]of Object.entries(ifs))r.push('set protocols ospf area '+a+' interface irb.'+vid+(x.passive?' passive':''));return r}
+const OK=()=>1;
+export function z7run(d,line,env,out){envZ=env;const tk=toks(line),v=d.v;let a;const lw=tk.map(x=>x.toLowerCase());
+ const showW=s=>s.toLowerCase().split(/\s+/);
+ // show (todos los modos operativos y do/run)
+ {let w=null;if(v!=='juniper'&&(a=mt(tk,'show **'))&&d.mode!=='exec'||v==='cisco'&&d.mode==='exec'&&(a=mt(tk,'show **')))w=a[1];else if(v!=='juniper'&&(a=mt(tk,'do show **')))w=a[2];else if(v==='juniper'&&d.mode==='op'&&(a=mt(tk,'show **')))w=a[1];else if(v==='juniper'&&(a=mt(tk,'run show **')))w=a[2];
+  if(w!=null){if(z7show(d,showW(w),out))return 1;return 0}}
+ if(v!=='juniper'&&d.mode==='if'&&/^(no )?(ip route |router ospf )/i.test(line))d.mode='conf';
+ if(v==='cisco'){
+  if(d.mode==='rtr'){const o=Z(d).o;
+   if(a=mt(tk,'router-id *')){if(!ipok(a[1])){out.push(E('% Invalid input'));return 1}o.rid=a[1];dirty(d);return 1}
+   if(a=mt(tk,'network * * area *')){if(!ipok(a[1])||!ipok(a[2])||!areaOk(a[4])){out.push(E("% Invalid input detected at '^' marker."));return 1}o.nets=o.nets.filter(n=>!(n.net===a[1]&&n.wild===a[2]));o.nets.push({net:a[1],wild:a[2],area:a[4]});dirty(d);if(/^255\./.test(a[2]))out.push(U('[tutor] En network va la wildcard, no la máscara: /24 → 0.0.0.255, /30 → 0.0.0.3.'));return 1}
+   if(a=mt(tk,'no network * * area *')){o.nets=o.nets.filter(n=>!(n.net===a[2]&&n.wild===a[3]));dirty(d);return 1}
+   if(mt(tk,'passive-interface default')){o.pdef=true;o.nop=[];dirty(d);return 1}
+   if((a=mt(tk,'passive-interface *'))||(a=mt(tk,'passive-interface vlan *'))){const g=pif('cisco',a.slice(1).join(''))||pif('cisco','vlan'+a[a.length-1]);const m=g&&/^Vl(\d+)$/.exec(g);if(!m){out.push(E("% Invalid input detected at '^' marker."));return 1}const x=+m[1];if(o.pdef)o.nop=(o.nop||[]).filter(y=>y!==x);else if(!o.pas.includes(x))o.pas.push(x);dirty(d);return 1}
+   if((a=mt(tk,'no passive-interface *'))||(a=mt(tk,'no passive-interface vlan *'))){const g=pif('cisco',a.slice(2).join(''))||pif('cisco','vlan'+a[a.length-1]);const m=g&&/^Vl(\d+)$/.exec(g);if(!m){out.push(E("% Invalid input detected at '^' marker."));return 1}const x=+m[1];if(o.pdef){o.nop=o.nop||[];if(!o.nop.includes(x))o.nop.push(x)}else o.pas=o.pas.filter(y=>y!==x);dirty(d);return 1}
+   if(mt(tk,'exit')){d.mode='conf';return 1}if(mt(tk,'end')){d.mode='priv';return 1}
+   d.mode='conf';return 0}
+  if(d.mode==='conf'){
+   if(a=mt(tk,'router ospf *')){if(!/^\d+$/.test(a[2])){out.push(E('% Invalid input'));return 1}const z=Z(d);z.o=z.o||{nets:[],pas:[],pdef:false};d.mode='rtr';dirty(d);if(!d.iprt)out.push(U('[tutor] Ojo: ip routing está apagado. OSPF se configura, pero el switch no va a rutear.'));return 1}
+   if(mt(tk,'no router ospf *')){Z(d).o=null;dirty(d);return 1}
+   if((a=mt(tk,'ip route * * *'))&&!(a[2]==='0.0.0.0'&&a[3]==='0.0.0.0')){const len=m2l(a[3]);if(!ipok(a[2])||len==null||!ipok(a[4])){out.push(E('% Invalid input detected at \'^\' marker.'));if(/\//.test(a[2]))out.push(U('[tutor] En Cisco la ruta lleva máscara completa: ip route 192.168.210.0 255.255.255.0 10.1.0.2'));return 1}const z=Z(d),net=netO(a[2],len);if(!z.sr.some(s=>s.net===net&&s.len===len&&s.nh===a[4]))z.sr.push({net,len,nh:a[4]});dirty(d);if(!d.iprt)out.push(U('[tutor] Sin ip routing la ruta no se usa para rutear.'));return 1}
+   if((a=mt(tk,'no ip route * * *'))&&!(a[3]==='0.0.0.0'&&a[4]==='0.0.0.0')){const len=m2l(a[4]),z=Z(d);z.sr=z.sr.filter(s=>!(s.net===netO(a[3],len||0)&&s.len===len&&s.nh===a[5]));dirty(d);return 1}
+   return 0}
+  if(d.mode==='if'&&d.ctx&&d.ctx.length===1&&/^Vl\d+$/.test(d.ctx[0])){const vid=+d.ctx[0].slice(2);
+   if(a=mt(tk,'ip ospf * area *')){if(!areaOk(a[4])){out.push(E('% Invalid input'));return 1}const z=Z(d);z.o=z.o||{nets:[],pas:[],pdef:false};z.o.ifA=z.o.ifA||{};z.o.ifA[vid]=a[4];dirty(d);return 1}
+   if(mt(tk,'no ip ospf * area *')){const z=Z(d);if(z.o&&z.o.ifA)delete z.o.ifA[vid];dirty(d);return 1}}
+  return 0}
+ if(v==='aruba'){
+  if(d.mode==='ospf'){const o=Z(d).o;
+   if(a=mt(tk,'router-id *')){if(!ipok(a[1])){out.push(E('Invalid input: '+a[1]));return 1}o.rid=a[1];dirty(d);return 1}
+   if(a=mt(tk,'area *')){if(!areaOk(a[1])){out.push(E('Invalid input: '+a[1]));return 1}const x=aD(a[1]);if(!o.areas.includes(x))o.areas.push(x);dirty(d);return 1}
+   if(a=mt(tk,'no area *')){o.areas=o.areas.filter(x=>x!==aD(a[2]));dirty(d);return 1}
+   if(mt(tk,'passive-interface default')){o.pdef=true;dirty(d);return 1}if(mt(tk,'no passive-interface default')){o.pdef=false;dirty(d);return 1}
+   if(mt(tk,'exit')){d.mode='conf';return 1}if(mt(tk,'end')){d.mode='priv';return 1}
+   d.mode='conf';return 0}
+  if(d.mode==='conf'){
+   if(a=mt(tk,'router ospf *')){if(!/^\d+$/.test(a[2])){out.push(E('Invalid input: '+a[2]));return 1}const z=Z(d);z.o=z.o||{areas:[],ifA:{},ifP:{},pdef:false};d.mode='ospf';dirty(d);return 1}
+   if(mt(tk,'no router ospf *')){Z(d).o=null;dirty(d);return 1}
+   if((a=mt(tk,'ip route * *'))&&a[2]!=='0.0.0.0/0'){const m=/^([\d.]+)\/(\d+)$/.exec(a[2]);if(!m||!ipok(m[1])||+m[2]>32||!ipok(a[3])){out.push(E('Invalid input: '+a[2]));if(!m)out.push(U('[tutor] En AOS-CX la ruta lleva prefijo: ip route 192.168.210.0/24 10.1.0.2'));return 1}const z=Z(d),len=+m[2],net=netO(m[1],len);if(!z.sr.some(s=>s.net===net&&s.len===len&&s.nh===a[3]))z.sr.push({net,len,nh:a[3]});dirty(d);return 1}
+   if((a=mt(tk,'no ip route * *'))&&a[3]!=='0.0.0.0/0'){const m=/^([\d.]+)\/(\d+)$/.exec(a[3]);if(m){const z=Z(d);z.sr=z.sr.filter(s=>!(s.net===netO(m[1],+m[2])&&s.len===+m[2]&&s.nh===a[4]))}dirty(d);return 1}
+   return 0}
+  if(d.mode==='if'&&d.ctx&&d.ctx.length===1&&/^Vl\d+$/.test(d.ctx[0])){const vid=+d.ctx[0].slice(2),z=Z(d);
+   if(a=mt(tk,'ip ospf * area *')){if(!areaOk(a[4])){out.push(E('Invalid input: '+a[4]));return 1}if(!z.o){out.push(U('[tutor] Primero crea el proceso: router ospf 1 (con su router-id y su área).'));z.o={areas:[],ifA:{},ifP:{},pdef:false}}z.o.ifA[vid]=aD(a[4]);dirty(d);if(!z.o.areas.includes(aD(a[4])))out.push(U('[tutor] El área '+aD(a[4])+' todavía no existe en router ospf 1: agrégala con area '+aD(a[4])+'.'));return 1}
+   if(mt(tk,'no ip ospf * area *')){if(z.o)delete z.o.ifA[vid];dirty(d);return 1}
+   if(mt(tk,'ip ospf passive')){z.o=z.o||{areas:[],ifA:{},ifP:{},pdef:false};z.o.ifP[vid]=true;dirty(d);return 1}
+   if(mt(tk,'no ip ospf passive')){if(z.o)z.o.ifP[vid]=false;dirty(d);return 1}}
+  return 0}
+ // Junos (modo configuración)
+ if(d.mode!=='cfg')return 0;const set=lw[0]==='set',del=lw[0]==='delete';if(!set&&!del)return 0;const r=tk.slice(1),z=Z(d);
+ if(a=mt(r,'routing-options router-id *')){if(set){if(!ipok(a[2])){out.push(E('invalid value'));return 1}z.o=z.o||{ja:{}};z.o.rid=a[2]}else if(z.o)delete z.o.rid;d.saved=false;out.push({t:'[edit]',c:'dim'});return 1}
+ if((a=mt(r,'routing-options static route * next-hop *'))&&a[3]!=='0.0.0.0/0'){const m=/^([\d.]+)\/(\d+)$/.exec(a[3]);if(!m||!ipok(a[5])){out.push(E('invalid prefix'),U('[tutor] Con prefijo: 192.168.210.0/24'));return 1}const len=+m[2],net=netO(m[1],len);if(set){if(!z.sr.some(s=>s.net===net&&s.len===len&&s.nh===a[5]))z.sr.push({net,len,nh:a[5]})}else z.sr=z.sr.filter(s=>!(s.net===net&&s.len===len&&s.nh===a[5]));d.saved=false;out.push({t:'[edit]',c:'dim'});return 1}
+ if((a=mt(r,'protocols ospf area * interface *'))||(a=mt(r,'protocols ospf area * interface * passive'))){const ar=aD(a[3]),m=/^irb\.(\d+)$/.exec(a[5]);if(!areaOk(a[3])){out.push(E('invalid value'));return 1}if(!m){out.push(E('invalid interface'),U('[tutor] En este laboratorio OSPF va en las irb: irb.900'));return 1}const vid=+m[1],pas=r.length===7;
+  z.o=z.o||{ja:{}};z.o.ja=z.o.ja||{};if(set){(z.o.ja[ar]=z.o.ja[ar]||{})[vid]=Object.assign((z.o.ja[ar]||{})[vid]||{},pas?{passive:true}:{})}else if(z.o.ja[ar]){if(pas&&z.o.ja[ar][vid])delete z.o.ja[ar][vid].passive;else delete z.o.ja[ar][vid];if(!Object.keys(z.o.ja[ar]).length)delete z.o.ja[ar]}
+  d.saved=false;out.push({t:'[edit]',c:'dim'});return 1}
+ if(del&&mt(r,'protocols ospf')){if(z.o)z.o.ja={};d.saved=false;out.push({t:'[edit]',c:'dim'});return 1}
+ return 0}
