@@ -1640,3 +1640,4 @@ body.noauth #hud{justify-content:flex-end!important}body.noauth #hud .chips{marg
 .frz>summary b{color:var(--ok)}
 #v-practica main.band{padding-top:6px}
 @media(max-width:640px){.frow{grid-template-columns:1fr auto;grid-template-areas:"t b" "n g";row-gap:4px}.frow .btnl{width:auto;padding:8px 14px}.frn b{font-size:15px}.frv button{padding:6px 14px;min-height:36px}}
+@media(max-width:560px){.errl{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;padding:4px 5px}.errout{overflow-x:visible}}
