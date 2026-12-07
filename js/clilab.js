@@ -11,7 +11,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const VS={aruba:['v1','v2'],cisco:['v3','v4'],juniper:['v5','v6']};
 const VNS={cisco:'Cisco',aruba:'Aruba',juniper:'Juniper'};
 const CAB={utp:'UTP',fibra:'Fibra',stack:'Stack',consola:'Consola'};
-const getV=()=>{try{return localStorage.getItem('pp3dv')||'cisco'}catch(e){return'cisco'}};
+const getV=()=>{let x='cisco';try{x=localStorage.getItem('pp3dv')||'cisco'}catch(e){}return VS[x]?x:'cisco'};
 const setV=v=>{try{localStorage.setItem('pp3dv',v)}catch(e){}};
 const P3=()=>window.PP3D||{get:()=>({}),open:()=>true,passed:()=>true,done:()=>{}};
 const sfx=k=>{try{window.PPsfx&&window.PPsfx(k)}catch(e){}};

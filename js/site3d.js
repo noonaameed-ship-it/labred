@@ -1,8 +1,8 @@
 /* PacketPath · Sitio 3D: cuarto de telecomunicaciones con racks, puertos y cables que el alumno conecta. */
 import * as THREE from './vendor/three.module.min.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs} from './site3d-cli.js?v=202612071704';
-import {initRPG} from './site3d-rpg.js?v=202612071704';
+import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs} from './site3d-cli.js?v=202612071727';
+import {initRPG} from './site3d-rpg.js?v=202612071727';
 
 const COL={utp:0x2f7bf2,fibra:0xf59e0b,consola:0x7dd3fc,stack:0x7c3aed,horiz:0x6b7280};
 const CABLE={utp:'UTP (cobre)',fibra:'Fibra',consola:'Consola',stack:'Stack'};
@@ -12,7 +12,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=(a,b)=>[a,b].sort().join('|');
 
 /* ---------- misiones ---------- */
-import {MIS,CASES,ticketPre,FULL1,FULL2,FULL4,preCfg,VMIS} from './site3d-mis.js?v=202612071704';
+import {MIS,CASES,ticketPre,FULL1,FULL2,FULL4,preCfg,VMIS} from './site3d-mis.js?v=202612071727';
 
 /* ---------- progreso ---------- */
 const prog={get(){try{if(window.PP3D)return window.PP3D.get();return JSON.parse(localStorage.getItem('pp3d')||'{}')}catch(e){return{}}},
@@ -38,7 +38,7 @@ export function mount(view,start){
   <div class="s3help" id="s3help" hidden><div><h3>Cómo se juega</h3><ol><li><b>Lee la misión</b> (a la derecha o abajo): te dice qué cables poner y qué configurar.</li><li><b>Elige el tipo de cable</b> arriba: UTP (cobre), Fibra o Consola.</li><li><b>Toca el puerto de origen</b> (el que <span class="s3pulse">parpadea</span>) y luego el de destino. También puedes arrastrar.</li><li><b>Conecta la consola</b>: cable de consola del USB de la laptop al puerto CON azul del switch. Se abre la terminal.</li><li><b>Configura</b> con comandos reales. Si te atoras, abre 💡 Pistas.</li></ol><p class="small">Gira con un dedo o el mouse, acerca con dos dedos o la rueda. Los botones Cuarto, MDF, IDF y Escritorios te llevan a cada lugar.</p><button class="btn" id="s3hok">¡Entendido!</button></div></div>
   <div class="s3bar s3bot"><p id="s3msg">Elige el tipo de cable y toca un puerto para tomar el cable. Luego toca (o arrastra hasta) el otro puerto.</p><button class="btnl" id="s3del" hidden>Quitar cable</button><button class="btnl" id="s3cancel" hidden>Soltar cable</button><button class="btn" id="s3open" hidden>Abrir consola</button></div>
   <div class="s3con" id="s3con" hidden><div class="s3ch"><span id="s3ct">PuTTY</span><button id="s3tk" class="btnl">Tareas</button><button id="s3hb" class="btnl">💡 Pistas</button><button id="s3x" class="btnl">Volver al cuarto</button></div><div class="s3cb"><div class="s3term"><div class="s3out" id="s3out"></div><label class="s3in"><span id="s3pr"></span><input id="s3cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Comando"></label></div><div class="s3hp" id="s3hp" hidden></div><div class="s3hp" id="s3tp" hidden></div></div></div></div></div>
- <aside class="s3side"><div class="card"><p class="tid">Fabricante de los switches</p><div class="s3seg s3ven">${Object.entries(VN).map(([k,t])=>`<button data-ven="${k}" class="${k===getV()?'on':''}">${t.split(' ')[0]}</button>`).join('')}</div><p class="tid" style="margin-top:12px">Misiones</p><div class="s3mis" id="s3mis">${MIS.map((m,i)=>isOpen(m.id)?`<button data-m="${i}"><span>${m.z}</span>${m.t}<em>${badge(m.id,done[m.id])}</em></button>`:`<button class="lk" disabled title="${lockTxt(m.id)}"><span>${m.z} · 🔒</span>${m.t}<em class="small">${lockTxt(m.id)}</em></button>`).join('')}</div></div>
+ <aside class="s3side"><div class="card"><p class="tid">Fabricante de los switches</p><div class="s3seg s3ven">${Object.entries(VN).map(([k,t])=>`<button data-ven="${k}" class="${k===getV()?'on':''}">${k==='exos'?'EXOS':k==='voss'?'VOSS':t.split(' ')[0]}</button>`).join('')}</div><p class="tid" style="margin-top:12px">Misiones</p><div class="s3mis" id="s3mis">${MIS.map((m,i)=>isOpen(m.id)?`<button data-m="${i}"><span>${m.z}</span>${m.t}<em>${badge(m.id,done[m.id])}</em></button>`:`<button class="lk" disabled title="${lockTxt(m.id)}"><span>${m.z} · 🔒</span>${m.t}<em class="small">${lockTxt(m.id)}</em></button>`).join('')}</div></div>
  <div class="card"><p class="tid">Casos de cliente · modo libre</p><div class="s3mis">${CASES.map((c,i)=>isOpen(c.id)?`<button data-case="${i}"><span>${c.site}</span>${c.t}<em>${done[c.id]?(done[c.id]>=70?'✓ ':'✗ ')+done[c.id]:''}</em></button>`:`<button class="lk" disabled><span>${c.site} · 🔒</span>${c.t}<em class="small">${lockTxt(c.id)}</em></button>`).join('')}</div></div><div class="card" id="s3task"></div></aside></div>`;
  const stage=view.querySelector('#s3stage'),canvas=view.querySelector('#s3c'),msg=view.querySelector('#s3msg');
  let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false})}catch(e){stage.innerHTML='<p style="padding:20px">Tu navegador no tiene WebGL activado, así que no puede mostrar el sitio 3D. Prueba con Chrome, Edge o Safari actualizados.</p>';return}

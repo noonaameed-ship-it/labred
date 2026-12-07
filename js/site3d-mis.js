@@ -1,5 +1,6 @@
 /* PacketPath · misiones de los labs 3D y de consola (compartidas). */
-import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs,z7i,z7nb,z7routes,z8ps,z8snoop,z8trust,z9poe,z9rad,z9port,z10ops} from './site3d-cli.js?v=202612071704';
+import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs,z7i,z7nb,z7routes,z8ps,z8snoop,z8trust,z9poe,z9rad,z9port,z10ops} from './site3d-cli.js?v=202612071727';
+import {XS} from './site3d-xsol.js?v=202612071727';
 export const key=(a,b)=>[a,b].sort().join('|');
 const FULL1=[['PP:01','ACC1:Gi0/1','utp'],['PP:02','ACC1:Gi0/2','utp'],['PP:03','ACC2:Gi0/1','utp'],['PP:04','ACC2:Gi0/2','utp']];
 const FULL2=[['ACC1:Te0/1','CORE:Te0/1','fibra'],['ACC2:Te0/1','CORE:Te0/2','fibra']];
@@ -17,7 +18,7 @@ const UP4=['Gi0/1','Gi0/2','Gi0/3','Gi0/4'];
 const BASE1={host:'ACC1',vlans:VV,access:{'Gi0/1':10,'Gi0/2':20}};
 const BASEC={host:'CORE',vlans:VV,trunk:{'Te0/1':[[10,20]],'Te0/2':[[10,20]],'Te0/3':[[10,20]],'Te0/4':[[10,20]]},stp:1};
 const BASE2={host:'ACC2',vlans:VV,access:{'Gi0/1':10,'Gi0/2':20},trunk:{'Te0/1':[[10,20]],'Te0/2':[[10,20]]},stp:1};
-const SAVE=v=>v==='juniper'?'commit':'write memory';
+const SAVE=v=>v==='juniper'?'commit':v==='exos'?'save configuration':v==='voss'?'save config':'write memory';
 const SH={ifs:{cisco:'show interfaces status',aruba:'show interface brief',juniper:'show interfaces terse'},stp:{cisco:'show spanning-tree',aruba:'show spanning-tree',juniper:'show spanning-tree bridge'},lacp:{cisco:'show etherchannel summary',aruba:'show lacp interfaces',juniper:'show lacp interfaces'}};
 const saveGoal=n=>({t:v=>v==='juniper'?'Aplica los cambios con commit':'Guarda la configuración ('+SAVE(v)+')',ok:D=>{const d=D[n];return d.saved&&(d.v!=='juniper'||!d.cand||JSON.stringify(d.cand)===JSON.stringify(pickCfg(d)))}});
 const pickCfg=d=>{const o={};['host','vlans','ifs','lags','svi','gw','stp','aecount','l3','jx','vcpre','vcm','z7','z8','z9','z10'].forEach(k=>o[k]=d[k]);return o};
@@ -279,9 +280,9 @@ const MIS=[
    v=>code(v==='cisco'?['enable','configure terminal','vlan 10',' name VENTAS','vlan 30',' name INVITADOS','vlan 50',' name AP-MGMT','exit','interface te0/1',' switchport mode trunk',' switchport trunk allowed vlan 10,30,50','interface range g0/1 - 2',' switchport mode access',' switchport access vlan 10','interface g0/3',' description AP-PISO',' switchport mode trunk',' switchport trunk native vlan 50',' switchport trunk allowed vlan 10,30,50',' power inline auto','end','write memory']:v==='aruba'?['configure terminal','vlan 10','  name VENTAS','vlan 30','  name INVITADOS','vlan 50','  name AP-MGMT','interface 1/1/25','  no shutdown','  no routing','  vlan trunk allowed 10,30,50','interface 1/1/1','  no shutdown','  no routing','  vlan access 10','interface 1/1/2','  no shutdown','  no routing','  vlan access 10','interface 1/1/3','  no shutdown','  no routing','  vlan trunk native 50','  vlan trunk allowed 10,30,50','end','write memory']:['configure','set vlans VENTAS vlan-id 10','set vlans INVITADOS vlan-id 30','set vlans AP-MGMT vlan-id 50','set interfaces xe-0/1/0 unit 0 family ethernet-switching interface-mode trunk','set interfaces xe-0/1/0 unit 0 family ethernet-switching vlan members [ VENTAS INVITADOS AP-MGMT ]','set interfaces ge-0/0/0 unit 0 family ethernet-switching interface-mode access','set interfaces ge-0/0/0 unit 0 family ethernet-switching vlan members VENTAS','set interfaces ge-0/0/1 unit 0 family ethernet-switching interface-mode access','set interfaces ge-0/0/1 unit 0 family ethernet-switching vlan members VENTAS','set interfaces ge-0/0/2 unit 0 family ethernet-switching interface-mode trunk','set interfaces ge-0/0/2 unit 0 family ethernet-switching vlan members [ VENTAS INVITADOS AP-MGMT ]','set interfaces ge-0/0/2 native-vlan-id 50','commit'])],
   done:'El piso quedó de punta a punta: escritorios en su VLAN, el AP con sus dos redes y el uplink llevando todo al CORE. Esta es la base del proyecto que entregas.',go:['#lab-10b','Practicar el piso completo en el simulador']}
 ];
-const PSOK=(d,g)=>{const x=z8ps(d,g);return x.on&&x.max===1&&x.sticky&&x.viol==='shutdown'};
+const PSOK=(d,g)=>{const x=z8ps(d,g);if(d.v==='exos'||d.v==='voss')return x.on&&x.max===1;return x.on&&x.max===1&&x.sticky&&x.viol==='shutdown'};
 function Z7SUC(d,ospf){preCfg(d,{host:'SUCURSAL',vlans:{210:'TIENDA',900:'WAN'},access:{'Gi0/1':210,'Te0/4':900},svi:{210:['192.168.210.1',24],900:['10.1.0.2',30]}});d.iprt=1;
- if(!ospf){d.gw='10.1.0.1';return}const v=d.v;d.z7={sr:[],o:v==='cisco'?{rid:'2.2.2.2',nets:[{net:'10.1.0.0',wild:'0.0.0.3',area:'0'},{net:'192.168.210.0',wild:'0.0.0.255',area:'0'}],pas:[210],pdef:false}:v==='aruba'?{rid:'2.2.2.2',areas:['0.0.0.0'],ifA:{900:'0.0.0.0',210:'0.0.0.0'},ifP:{210:true},pdef:false}:{rid:'2.2.2.2',ja:{'0.0.0.0':{900:{},210:{passive:true}}}}};d.saved=true}
+ if(!ospf){d.gw='10.1.0.1';return}const v=d.v;d.z7={sr:[],o:v==='cisco'?{rid:'2.2.2.2',nets:[{net:'10.1.0.0',wild:'0.0.0.3',area:'0'},{net:'192.168.210.0',wild:'0.0.0.255',area:'0'}],pas:[210],pdef:false}:v==='aruba'||v==='exos'||v==='voss'?{rid:'2.2.2.2',areas:['0.0.0.0'],ifA:{900:'0.0.0.0',210:'0.0.0.0'},ifP:{210:true},pdef:false,en:true}:{rid:'2.2.2.2',ja:{'0.0.0.0':{900:{},210:{passive:true}}}}};d.saved=true}
 /* ---------- casos de cliente (modo libre) ---------- */
 const CASES=[
  {id:'c1',site:'Clínica Dental Sonrisa',t:'Wi-Fi para pacientes sin riesgo',sum:'La clínica quiere Wi-Fi para la sala de espera sin que los pacientes vean los expedientes.',
@@ -549,6 +550,13 @@ const VMIS=[
   done:'MC-LAG arriba: dos cores independientes y ACC1 con un LAG a los dos, sin bloqueos.'}
 ];
 VMIS.forEach(m=>{m.go=['#consola-'+m.id,'Ahora en consola, sin cables']});
+/* Extreme (EXOS y VOSS): pistas, solución y textos de las metas sin tocar los de los otros fabricantes */
+const XOSV=v=>v==='exos'||v==='voss';
+const XMAP={exos:'En este switch Gi0/N es el puerto N y Te0/N es el 24+N (Te0/1 = 25).',voss:'En este switch Gi0/N es el puerto 1/N y Te0/N es el 1/(24+N) (Te0/1 = 1/25).'};
+function xWrap(m,id){const X=XS[id||m.id];if(!X||!m.hints)return;const H=m.hints.slice();const h0=H[0];const neutral=h0&&!/v===/.test(h0.toString());
+ m.hints.splice(0,m.hints.length,v=>XOSV(v)?(neutral?h0(v)+' ':'')+XMAP[v]:h0(v),v=>XOSV(v)?X.h[v]:H[1](v),v=>XOSV(v)?code(X.s[v]):H[2](v));
+ (m.goals||[]).forEach((g,i)=>{const t0=g.t,o=X.g&&X.g[i];g.t=v=>XOSV(v)?(o&&o[v]?o[v]:t0(v).replace(/^(\d+)(?= )/,'Puerto $1')):t0(v)})}
+MIS.forEach(m=>xWrap(m));CASES.forEach(c=>{if(c.impl&&!MIS.some(m=>m.hints===c.impl.hints))xWrap(c.impl,c.id)});
 MIS.push(...VMIS);
 
 function ticketPre(){const r=FULL1.concat(FULL2,FULL4).map(x=>x.slice());
