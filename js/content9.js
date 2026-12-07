@@ -277,4 +277,5 @@ LEVELS[8]={n:8,t:'Seguridad del acceso',d:'Port security, DHCP snooping y ACL en
  {id:'x8',t:'Certificación de la Zona 8',h:'#examen-8',exam:true}]};
 Object.assign(TID,{'a8-1':'L8-01','a8-2':'L8-02','lab8':'TK-8001','a8-3':'L8-03','lab8b':'TK-8002','a8-4':'L8-04','lab8c':'TK-8003','a8-5':'L8-05','tsh8':'TK-8050','lab8d':'TK-8004','x8':'CERT-8','sim8':'SIM-8'});
 Object.assign(GLYPH,{'a8-1':'txt:SEC','a8-2':'txt:MAC','lab8':'rack','a8-3':'txt:DHCP','lab8b':'rack','a8-4':'txt:ACL','lab8c':'rack','a8-5':'txt:FIX','tsh8':'txt:FIX','lab8d':'txt:SOLO','x8':'cert'});
+if(typeof RANKS!=='undefined'&&RANKS.length<10)RANKS.splice(RANKS.length-1,0,'Especialista en seguridad de red');
 })();
