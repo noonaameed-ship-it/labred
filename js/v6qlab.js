@@ -42,8 +42,8 @@ function caseCompress(){let A;do{A=randAddr()}while(fmt6(A.a)===full6(A.a));cons
    {id:'c3',type:'pick',label:`¿Cuál es la forma completa (8 grupos de 4) de ${bc}?`,opts:e.opts,ans:e.ans,why:`El :: vale por todos los grupos en cero que faltan para llegar a 8: ${bf}.`}]}}
 function casePlan(){const site=[0x2001,0xdb8,0x100+rnd(0xfe00)],sp=fmt6([...site,0,0,0,0,0])+'/48';const vl=shuf([10,20,30,40,50,60,70,80,99]).slice(0,2);const v=vl[0];
  const pref=[...site,parseInt(String(v),16),0,0,0,0],gw=[...site,parseInt(String(v),16),0,0,0,1];
- const dec=[...site,v,0,0,0,0];const trap=opts(`No: ${fmt6(dec)}/64 es la VLAN ${v} escrita en hexadecimal; con el plan va ${fmt6(pref)}/64`,[`Sí: ${v} en decimal es ${h4(v)} en hexadecimal, así que es lo mismo`,`Sí: el cuarto grupo puede ir en decimal o hexadecimal`,`No: la VLAN va en el tercer grupo`]);
- const lk=opts('/127 de un /64 reservado para enlaces',['/64, igual que las VLAN','/126, como el /30 de IPv4','/48, uno por cada router']);
+ const dec=[...site,v,0,0,0,0];const trap=opts(`No: el plan pone ${v} tal cual; va ${fmt6(pref)}/64`,[`Sí: ${v} en decimal es ${h4(v)} en hexadecimal, así que es lo mismo`,`Sí: el cuarto grupo puede ir en decimal o en hexadecimal`,`No: con el plan la VLAN ${v} va en el tercer grupo del prefijo`]);
+ const lk=opts('/127 de un /64 reservado para enlaces',['/64, igual que las VLAN de usuarios del sitio','/126, como el /30 que se usa en IPv4','/48, uno por cada router del sitio']);
  return{title:'El plan del sitio',intro:`El sitio de Puebla recibió <code>${sp}</code>. El plan de la empresa: <b>/64 por VLAN y el cuarto grupo "dice" el número de VLAN</b> (la VLAN 30 lleva <code>:30:</code>). El gateway es <code>::1</code>.`,
   qs:[{id:'p1',type:'txt',label:`Prefijo de la VLAN ${v} (con /64)`,ph:'Ej. 2001:db8:4a:10::/64',chk:v2=>{const m=v2.trim().toLowerCase().split('/');return m[1]==='64'&&eq6(parse6(m[0]),pref)},why:`${fmt6(pref)}/64.`},
    {id:'p2',type:'txt',label:`Dirección del gateway de la VLAN ${v} (sin el /64)`,ph:'Ej. 2001:db8:4a:10::1',chk:v2=>eq6(parse6(v2.replace(/\/\d+$/,'')),gw),why:`${fmt6(gw)}.`},
@@ -52,7 +52,7 @@ function casePlan(){const site=[0x2001,0xdb8,0x100+rnd(0xfe00)],sp=fmt6([...site
 function caseEui(){const mac=[rnd(256)&0xfc,rnd(256),rnd(256),rnd(256),rnd(256),rnd(256)];const ms=mac.map(x=>x.toString(16).padStart(2,'0')).join(':');
  const b0=mac[0]^2,iid=[(b0<<8)|mac[1],(mac[2]<<8)|0xff,0xfe00|mac[3],(mac[4]<<8)|mac[5]],ll=[0xfe80,0,0,0,...iid];
  const glob=[0x2001,0xdb8,0x4a,0x20,0,0,rnd(256),(rnd(256)<<8)|rnd(256)],sn=[0xff02,0,0,0,0,1,0xff00|(glob[6]&0xff),glob[7]];
- const w=opts('Usan identificadores aleatorios y direcciones temporales; EUI-64 lo ves sobre todo en routers y switches',['Siempre usan EUI-64 para que se pueda rastrear la MAC','Usan la MAC tal cual, sin el fffe','Usan ::1 en todas las VLAN']);
+ const w=opts('Usan identificadores aleatorios y direcciones temporales',['Usan EUI-64 con su MAC, igual que los routers','Usan la MAC tal cual en los 64 bits, sin el fffe','Usan la dirección que les asigna el servidor DHCPv6 con estado']);
  return{title:'De la MAC a la dirección',intro:`La SVI de un switch tiene la MAC <code>${ms}</code> y arma su link-local con <b>EUI-64</b>: invierte el 7.º bit del primer byte y mete <code>ff:fe</code> a la mitad.`,
   qs:[{id:'e1',type:'txt',label:'Link-local de la SVI',ph:'Ej. fe80::21a:2bff:fe3c:4d5e',chk:v=>eq6(parse6(v),ll),why:`${ms.slice(0,2)} → ${b0.toString(16).padStart(2,'0')} (bit invertido); con ff:fe a la mitad: ${fmt6(ll)}.`},
    {id:'e2',type:'txt',label:`Un equipo busca a ${fmt6(glob)}. ¿A qué solicited-node manda el NS?`,ph:'Ej. ff02::1:ff12:3456',chk:v=>eq6(parse6(v),sn),why:`ff02::1:ff + los últimos 24 bits: ${fmt6(sn)}.`},
@@ -65,7 +65,7 @@ function caseRA(){const M=rnd(2),O=rnd(2),A=M?rnd(2):1,rd=rnd(2),d=pick(DEVS);co
  const dnsD=(O||M)&&dh,dns=rd&&dnsD?'Del RA (RDNSS) y de DHCPv6':rd?'Del RA (RDNSS)':dnsD?'De DHCPv6':'No obtiene DNS por IPv6';
  const qa=opts(addr,['SLAAC y además una por DHCPv6','Solo por SLAAC','Solo por DHCPv6','Ninguna global (solo link-local)'].filter(x=>x!==addr).slice(0,3)),
  qd=opts(dns,['Del RA (RDNSS) y de DHCPv6','Del RA (RDNSS)','De DHCPv6','No obtiene DNS por IPv6'].filter(x=>x!==dns).slice(0,3)),
- qg=opts('La link-local del router que mandó el RA',['La dirección del servidor DHCPv6','La ::1 del /64, la que diga el DHCPv6','ff02::2, todos los routers']);
+ qg=opts('La link-local del router que mandó el RA',['La dirección global del router que mandó el RA','La ::1 del /64, la que entrega el DHCPv6','ff02::2, la dirección de todos los routers']);
  return{title:'¿Qué hace el equipo?',intro:`VLAN DATOS. El RA del gateway trae <b>M=${M}</b>, <b>O=${O}</b>, el prefijo <code>2001:db8:4a:10::/64</code> con <b>A=${A}</b> y ${rd?'<b>sí</b>':'<b>no</b>'} trae RDNSS. Hay servidor DHCPv6 por relay. Se conecta: <b>${d[0]}</b>.`,
   qs:[{id:'r1',type:'pick',label:'¿Cómo obtiene su dirección global?',opts:qa.opts,ans:qa.ans,why:`A=${A} ${A?'permite':'no permite'} SLAAC; M=${M}${M?(dh?' y el equipo usa DHCPv6 con estado':' pero Android no usa DHCPv6 con estado'):''}.`},
    {id:'r2',type:'pick',label:'¿De dónde saca el DNS por IPv6?',opts:qd.opts,ans:qd.ans,why:`RDNSS ${rd?'viene':'no viene'} en el RA; DHCPv6 ${dnsD?'sí se consulta (O o M en 1)':(dh?'no se consulta (M y O en 0)':'no se usa en Android')}.`},
@@ -75,8 +75,8 @@ function caseRogue(){const p=pick(PORTS),mac=['3c:52:82','a4:83:e7','f0:18:98'][
  const iid=[0x3e52+rnd(200),0x82ff,0xfe00+rnd(255),rnd(65536)],ll=fmt6([0xfe80,0,0,0,...iid]);
  const others=shuf(PORTS.filter(x=>x!==p)).slice(0,2),om=others.map(()=>[rnd(256),rnd(256),rnd(256),rnd(256),rnd(256),rnd(256)].map(x=>x.toString(16).padStart(2,'0')).join(':'));
  const rows=shuf([[mac,p],[om[0],others[0]],[om[1],others[1]]]);const mx=mac.replace(/:/g,'').replace(/(.{4})(?=.)/g,'$1.');
- const qp=opts(p,PORTS.filter(x=>x!==p).slice(0,3)),qc=opts('Un equipo de usuario manda RA (por ejemplo, compartir conexión)',['El gateway real cambió de link-local','El DHCPv6 entregó un gateway equivocado','Un bucle de capa 2 duplicó los RA del gateway']),
- qf=opts('RA Guard en las VLAN de usuarios, solo el puerto hacia el gateway como router',['DHCPv6 Guard en todos los puertos de acceso','Quitar IPv6 de la VLAN para siempre','Bloquear ICMPv6 Packet Too Big en el firewall']);
+ const qp=opts(p,PORTS.filter(x=>x!==p).slice(0,3)),qc=opts('Un equipo de usuario manda RA (compartir conexión)',['El gateway real cambió de link-local tras un reinicio','El DHCPv6 entregó un gateway equivocado a la VLAN','Un bucle de capa 2 duplicó los RA del gateway real']),
+ qf=opts('RA Guard: solo el puerto del gateway puede mandar RA',['DHCPv6 Guard en todos los puertos de acceso de la VLAN','Port security con una MAC por puerto de usuario','Bajar la prioridad del RA del router a low']);
  return{title:'El gateway que nadie configuró',intro:`Usuarios de la VLAN 10 "sin internet" por IPv6. En una laptop:`,
   pre:`Puerta de enlace predeterminada . . . : fe80::1%12\n                                       ${ll}%12\n                                       10.10.10.1`,
   pre2:`ACC1# show ipv6 neighbors vlan 10\nIPv6 Address              MAC Address        Port\n${('fe80::1').padEnd(27)}00:00:5e:00:02:0a  1/1/49\n${ll.padEnd(27)}${mac}  ${p}\n\nACC1# show mac-address-table vlan 10\n${rows.map(r=>`${r[0]}  10  dynamic  ${r[1]}`).join('\n')}`,
@@ -85,7 +85,7 @@ function caseRogue(){const p=pick(PORTS),mac=['3c:52:82','a4:83:e7','f0:18:98'][
    {id:'g3',type:'pick',label:'¿Cómo evitas que vuelva a pasar?',opts:qf.opts,ans:qf.ans,why:'RA Guard (RFC 6105) descarta RA en puertos que no son de router.'}]}}
 const ICMP=[['1 Destination Unreachable',1],['2 Packet Too Big',1],['3 Time Exceeded',1],['4 Parameter Problem',1],['137 Redirect',0],['138 Router Renumbering',0],['139 Node Information Query',0]];
 function caseIcmp(){const set=shuf(ICMP).slice(0,6);if(!set.some(x=>x[0].startsWith('2 ')))set[0]=ICMP[1];const ok=set.filter(x=>x[1]).map(x=>x[0]);
- const q2=opts('Las conexiones con paquetes grandes se cuelgan: los routers no fragmentan',['No pasa nada: el router fragmenta el paquete','Se pierden los vecinos de la VLAN','Los equipos pierden el gateway IPv6']);
+ const q2=opts('Lo que manda paquetes grandes se cuelga',['Nada: el router de en medio fragmenta el paquete','Se pierden los vecinos de la VLAN (NS y NA)','Los equipos pierden el gateway IPv6 del RA']);
  return{title:'La regla de ICMPv6 del firewall',intro:'Revisas la política IPv6 del firewall perimetral. Alguien propone "bloquear todo ICMPv6 que venga de internet". Marca los tipos que <b>no deben bloquearse en tránsito</b> (RFC 4890).',
   qs:[{id:'i1',type:'multi',label:'Tipos que deben dejarse pasar',opts:set.map(x=>x[0]),ans:ok,why:`Se dejan: ${ok.join(', ')}. Redirect, Router Renumbering y Node Information no deben cruzar el perímetro.`},
    {id:'i2',type:'pick',label:'Si se bloquea Packet Too Big…',opts:q2.opts,ans:q2.ans,why:'En IPv6 solo el origen fragmenta: sin Packet Too Big, el origen nunca se entera de que debe achicar.'}]}}
