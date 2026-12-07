@@ -1,8 +1,8 @@
 /* PacketPath · Sitio 3D: cuarto de telecomunicaciones con racks, puertos y cables que el alumno conecta. */
 import * as THREE from './vendor/three.module.min.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs} from './site3d-cli.js?v=202612061844';
-import {initRPG} from './site3d-rpg.js?v=202612061844';
+import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs} from './site3d-cli.js?v=202612062205';
+import {initRPG} from './site3d-rpg.js?v=202612062205';
 
 const COL={utp:0x2f7bf2,fibra:0xf59e0b,consola:0x7dd3fc,stack:0x7c3aed,horiz:0x6b7280};
 const CABLE={utp:'UTP (cobre)',fibra:'Fibra',consola:'Consola',stack:'Stack'};
@@ -12,14 +12,14 @@ const pad=n=>String(n).padStart(2,'0');
 const key=(a,b)=>[a,b].sort().join('|');
 
 /* ---------- misiones ---------- */
-import {MIS,CASES,ticketPre,FULL1,FULL2,FULL4,preCfg,VMIS} from './site3d-mis.js?v=202612061844';
+import {MIS,CASES,ticketPre,FULL1,FULL2,FULL4,preCfg,VMIS} from './site3d-mis.js?v=202612062205';
 
 /* ---------- progreso ---------- */
 const prog={get(){try{if(window.PP3D)return window.PP3D.get();return JSON.parse(localStorage.getItem('pp3d')||'{}')}catch(e){return{}}},
  set(id,stars){try{if(/^v/.test(id)){const p=this.get();p[id]=Math.max(p[id]||0,stars);if(window.PP3D)window.PP3D.done(id,stars);else localStorage.setItem('pp3d',JSON.stringify(p));const pr=[['v1','v2'],['v3','v4'],['v5','v6']].map(x=>Math.min(p[x[0]]||0,p[x[1]]||0));const best=Math.max(...pr);if(best>=70&&window.PP3D)window.PP3D.done('d5c',best);return}if(window.PP3D)return window.PP3D.done(id,stars);const p=this.get();p[id]=Math.max(p[id]||0,stars);localStorage.setItem('pp3d',JSON.stringify(p))}catch(e){}}};
 
 let S=null;
-const UNL={t1:'d0b',c1:'d3b',c2:'d5b',c3:'d3b',c4:'d7a',c5:'d8b',c6:'d9a'};
+const UNL={t1:'d0b',c1:'d3b',c2:'d5b',c3:'d3b',c4:'d7a',c5:'d8b',c6:'d9a',c7:'d10a'};
 const isOpen=id=>{try{if(!window.PP3D)return true;if(/^d/.test(id))return window.PP3D.open(id);if(/^v/.test(id))return window.PP3D.open('d5c')||!!(window.PP3D.grant&&window.PP3D.grant(id));return!UNL[id]||window.PP3D.passed(UNL[id])}catch(e){return true}};
 const lockTxt=id=>/^v/.test(id)?'Se abre al llegar al ticket 3D-5C de la Zona 5':/^d/.test(id)?'Se abre cuando llegues a este ticket en tu mapa':'Se abre al aprobar '+(UNL[id]||'').replace(/^d(\d)(.)/,(m,z,l)=>'el Lab 3D-'+z+l.toUpperCase());
 const PASS3=70;const scoreStars=sc=>sc>=90?3:sc>=80?2:sc>=70?1:0;
