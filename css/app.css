@@ -1734,3 +1734,9 @@ p.combo{margin:6px 0 0;width:max-content;max-width:100%}
 .mnopt{display:flex;gap:8px;align-items:flex-start;padding:6px 0;line-height:1.4}
 .mntw{overflow-x:auto;margin:10px 0}.mntw .mnt{margin:0;min-width:520px}.mnt code{white-space:nowrap}
 .mnrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin:10px 0}.mnrow{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.mnrow code{font-size:13px;white-space:nowrap}
+/* Zona 14: labs de automatización */
+.atjson{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;line-height:1.5;max-height:none}
+.mnlog.atcode{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mnlog.atcode .mnl{white-space:pre;min-height:0;padding:.18rem .6rem .18rem 0;display:flex;gap:.7rem;width:max-content;min-width:100%;font-size:.8rem;line-height:1.45}
+.mnlog.atcode .atn{flex:0 0 1.8rem;text-align:right;opacity:.5;user-select:none}
+.atinv{margin:.4rem 0 .6rem;padding-left:1.1rem}.atinv li{margin:.15rem 0}
