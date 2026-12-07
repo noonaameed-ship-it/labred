@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, '..'), SITE = 'https://packetpath.com.mx';
 const V = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).v } catch (e) { return '1' } })();
 
 /* ---------- contenido ---------- */
-const files = ['content.js', 'content0.js', 'content2.js', 'content3.js', 'content4.js', 'content5.js', 'content6.js', 'content7.js', 'content8.js', 'content9.js', 'content10.js', 'content11.js', 'd3track.js'];
+const files = ['content.js', 'content0.js', 'content2.js', 'content3.js', 'content4.js', 'content5.js', 'content6.js', 'content7.js', 'content8.js', 'content9.js', 'content10.js', 'content11.js', 'content12.js', 'd3track.js'];
 const src = files.map(f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')).join('\n;\n') + '\n;globalThis.__X={LES,LEVELS};';
 const ctx = { console, document: { addEventListener() { }, querySelector() { return null }, createElement() { return {} } }, localStorage: { getItem() { return null } }, navigator: {} };
 ctx.window = ctx; vm.createContext(ctx); vm.runInContext(src, ctx);
