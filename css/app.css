@@ -1742,3 +1742,25 @@ p.combo{margin:6px 0 0;width:max-content;max-width:100%}
 .atinv{margin:.4rem 0 .6rem;padding-left:1.1rem}.atinv li{margin:.15rem 0}
 input.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:0}
 .mnq input.mono{width:100%;max-width:30rem;box-sizing:border-box}
+/* Juega ya (Arena) */
+.qplay{margin:0 0 14px}.qph{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}.qph b{display:flex;gap:6px;align-items:center;font-size:1.02rem}.qph a{font-size:.88rem}
+.qprow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.qprow::-webkit-scrollbar{display:none}
+.qpc{flex:0 0 46%;max-width:210px;min-height:118px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;border:1px solid var(--line,#d8e0dc);background:var(--card,#fff);color:inherit;text-decoration:none;transition:transform .15s}
+.qpc:active{transform:scale(.97)}.qpc.hot{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(20,184,166,.35)}
+.qpe{font-size:1.9rem;line-height:1}.qpt{font-weight:700;line-height:1.2}.qps{font-size:.78rem;opacity:.75;margin-top:auto}.qpc.hot .qps{opacity:.95}
+@media (min-width:700px){.qpc{flex-basis:170px}}
+/* avance de casos en labs de análisis */
+.cprog{display:flex;gap:6px;align-items:center;margin:0 0 10px}.cprog i{flex:1;height:6px;border-radius:4px;background:var(--line);transition:background .3s}
+.cprog i.cur{background:var(--blue,#14b8a6);opacity:.55;animation:cpul 1.4s ease-in-out infinite}.cprog i.ok{background:#16a34a}.cprog i.mid{background:#eab308}.cprog i.bad{background:#dc2626}
+@keyframes cpul{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.cprog i.cur{animation:none}}
+.cstreak{flex:0 0 auto;font-size:.8rem;font-weight:700;margin-left:4px}
+.cverd{font-weight:700;padding:10px 12px;border-radius:10px;margin:12px 0 8px;animation:popin .3s cubic-bezier(.2,1.4,.4,1)}.cverd.ok{background:rgba(22,163,74,.14);color:#15803d}.cverd.mid{background:rgba(234,179,8,.16);color:#a16207}.cverd.bad{background:rgba(220,38,38,.12);color:#b91c1c}
+:root[data-theme=dark] .cverd.ok,.dark .cverd.ok{color:#4ade80}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cverd.ok{color:#4ade80}:root:not([data-theme=light]) .cverd.mid{color:#facc15}:root:not([data-theme=light]) .cverd.bad{color:#f87171}}
+:root[data-theme=dark] .cverd.mid{color:#facc15}:root[data-theme=dark] .cverd.bad{color:#f87171}
+/* tablas por fabricante: la clase .vend del selector de labs no debe volver flex a las tablas */
+table.vend{display:table;gap:0}
+@media screen and (max-width:760px){.cs.wide{overflow-x:auto;-webkit-overflow-scrolling:touch}.cs.wide table.ct.vend{min-width:620px}
+ .cs.wide table.ct.vend td:first-child,.cs.wide table.ct.vend th:first-child{position:sticky;left:0;z-index:1;background:var(--paper)}}
+/* sombras que avisan que la tabla se desliza */
+.tscroll,.cs.wide{background:linear-gradient(to right,var(--paper) 30%,transparent) left/28px 100% no-repeat local,linear-gradient(to left,var(--paper) 30%,transparent) right/28px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.2),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.2),transparent) right/12px 100% no-repeat scroll}
