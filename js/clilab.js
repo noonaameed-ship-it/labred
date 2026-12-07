@@ -129,7 +129,7 @@ function term(view,S,onCmd){const box=view.querySelector('.clterm'),out=box.quer
  view.querySelectorAll('.cln').forEach(n=>{n.addEventListener('click',()=>to(n.dataset.dev));n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();to(n.dataset.dev)}})});
  paint();return{to,exec,paint}}
 
-function termHTML(S){return`<div class="clterm"><div class="cltabs" role="tablist">${S.devs.map(d=>`<button role="tab" data-tab="${d}">${d}</button>`).join('')}</div><div class="cltt"></div><div class="clout" aria-live="polite"></div><label class="clrow"><span class="clpr"></span><input class="clin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Comando"></label></div>`}
+function termHTML(S){return`<div class="clterm"><div class="cltabs" role="tablist">${S.devs.map(d=>`<button role="tab" data-tab="${d}">${d}</button>`).join('')}</div><div class="cltt"></div><div class="clout" aria-live="polite"></div><label class="clrow"><span class="clpr"></span><input class="clin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Comando"></label></div>`}
 
 /* ---------- práctica guiada ---------- */
 function practice(view,m){const P=P3();

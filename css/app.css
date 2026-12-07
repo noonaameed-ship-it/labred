@@ -1706,3 +1706,20 @@ p.combo{margin:6px 0 0;width:max-content;max-width:100%}
  .hmfeat{grid-template-columns:1fr 1fr;gap:10px}.hmfeat>div{padding:12px}.hmfeat b{font-size:15px;line-height:1.25}.hmfeat p{font-size:13px;line-height:1.45}.hmfeat .hmi{font-size:20px}
 }
 @media (max-width:640px){.h2bg{opacity:.3}}
+/* Rendimiento en pantallas táctiles: nada de animaciones decorativas infinitas que repinten áreas grandes */
+@media (pointer:coarse){
+ .home2 .hero2,.hero2{animation:none!important}
+ .dev .pulse,.netsvg .pk{animation:none!important}
+ .h2pk{filter:none!important}
+}
+.lec .lsec{content-visibility:auto;contain-intrinsic-size:auto 900px}
+/* labs del firewall (Zona 11) */
+.fwtopo{width:100%;height:auto;margin:8px 0 4px;font:600 11px "IBM Plex Sans",system-ui,sans-serif}
+.fwtopo .fwl line{stroke:var(--blue);stroke-width:2}.fwtopo .fwvpn{fill:none;stroke:var(--trunkt);stroke-width:2;stroke-dasharray:6 5}
+.fwtopo .fwn rect{fill:var(--paper);stroke:var(--line);stroke-width:1.5}.fwtopo .fwn.fw rect{stroke:var(--blue);stroke-width:2}
+.fwtopo text{fill:var(--ink);text-anchor:middle}.fwtopo text.s{font:500 10px "IBM Plex Mono",monospace;fill:var(--mut)}.fwtopo text.p{font:500 9.5px "IBM Plex Mono",monospace;fill:var(--mut);text-anchor:start}
+.fwtests{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.fwtests>li{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.fwtests>li.bad{border-left-color:var(--bad)}.fwtests>li b{font-size:14px}.fwtests ol{margin:4px 0 0;padding-left:18px;font:12.5px/1.45 "IBM Plex Mono",monospace;color:var(--mut)}
+.fwsol{white-space:pre-wrap;font:12.5px/1.5 "IBM Plex Mono",monospace;background:var(--soft);padding:10px;border-radius:8px;max-height:320px;overflow:auto}
+.fwvs{margin-top:8px}

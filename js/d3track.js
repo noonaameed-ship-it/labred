@@ -14,7 +14,8 @@ window.D3={
  d8a:{z:8,t:'Lab 3D: port security en el piso'},d8b:{z:8,t:'Lab 3D: DHCP snooping contra el router casero'},
  d9a:{z:9,t:'Lab 3D: conecta y energiza el AP'},d9b:{z:9,t:'Lab 3D: 802.1X en los escritorios'},
  d10a:{z:10,t:'Lab 3D: gestión segura del switch'},d10b:{z:10,t:'Lab 3D: el piso nuevo de punta a punta'},
- k5:{z:5,t:'Consola a ciegas: stack y multichasis',h:'#consola-ciego',tid:'TK-5060',g:'txt:SOLO'}};
+ k5:{z:5,t:'Consola a ciegas: stack y multichasis',h:'#consola-ciego',tid:'TK-5060',g:'txt:SOLO'},
+ fw11a:{z:11,t:'Lab: salida a Internet con zonas y NAT',h:'#firewall-a',tid:'TK-11001',g:'rack'},fw11b:{z:11,t:'Lab: publica el portal en la DMZ',h:'#firewall-b',tid:'TK-11002',g:'rack'},fw11c:{z:11,t:'Lab: VPN IPsec con la sucursal',h:'#firewall-c',tid:'TK-11003',g:'rack'},fw11t:{z:11,t:'Troubleshooting: la orilla después del viernes',h:'#firewall-t',tid:'TK-11050',g:'txt:FIX'},fw11x:{z:11,t:'A ciegas: la orilla completa',h:'#firewall-ciego',tid:'TK-11004',g:'txt:SOLO'}};
 for(const[id,o]of Object.entries(D3)){const L=LEVELS[o.z];if(!L||!L.items)continue;if(L.items.some(i=>i.id===id))continue;
  const ix=L.items.findIndex(i=>i.exam);const it={id,t:o.t,h:o.h||'#sitio-'+id,d3:true};if(ix<0)L.items.push(it);else L.items.splice(ix,0,it)}
 Object.assign(TID,Object.fromEntries(Object.entries(D3).map(([id,o])=>[id,o.tid||'3D-'+id.slice(1).toUpperCase()])));
