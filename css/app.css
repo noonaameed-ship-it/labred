@@ -1222,7 +1222,7 @@ input#s3cmd:focus,.s3in input:focus{outline:none!important;box-shadow:none!impor
 .playcard{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:14px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s,box-shadow .15s}
 .playcard:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .playcard.hot{border-color:var(--trunk);border-color:color-mix(in srgb,var(--trunk) 60%,var(--line))}
-.playcard .pt{font-weight:600;font-size:17px}.playcard .pd{color:var(--mut);font-size:14px}.playcard .pb{margin-top:auto;font:500 13px "IBM Plex Mono",monospace;color:var(--blue)}
+.playcard .pt{font-weight:600;font-size:17px}.playcard .pd{color:var(--mut);font-size:14px}.playcard .pbx{margin-top:auto;font:500 12px "IBM Plex Mono",monospace;color:var(--blue)}.playcard.nw .pbx{color:var(--gold)}
 .playmore{max-width:none;box-shadow:none;animation:none;padding:14px 16px;border:1px solid var(--line)}
 /* ---------- portada ---------- */
 #v-inicio{max-width:1180px;margin:0 auto;padding:0 max(3vw,14px) 30px}
@@ -1693,3 +1693,11 @@ p.combo{margin:6px 0 0;width:max-content;max-width:100%}
 @media (prefers-reduced-motion:reduce){.lqbar.pop{animation:none}}
 @media (max-width:640px){.lsec{padding-top:clamp(24px,4.5vh,40px)}}
 @media (min-width:900px){.hmfeat{grid-template-columns:repeat(3,1fr)}}
+.easy{display:flex;gap:12px;align-items:flex-start;margin:14px 0 18px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,#facc15 10%,var(--paper));border:1px solid color-mix(in srgb,#facc15 40%,var(--line))}
+.easy .easyi{font-size:22px;line-height:1.2;flex:none}
+.easy b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.easy p{margin:0;line-height:1.6}
+
+.pgsec{margin:18px 0 4px}.pgh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:18px;margin:0 0 2px}.pgh span{font:500 12px "IBM Plex Mono",monospace;color:var(--mut);letter-spacing:.03em}
+@media (max-width:640px){.playgrid{grid-template-columns:1fr 1fr;gap:10px}.playcard{padding:12px;gap:4px}.playcard .pt{font-size:15px;line-height:1.25}.playcard .pd{font-size:12.5px;line-height:1.4}}
+.arcqq code{font-size:.78em;line-height:1.5}.arcqq .small{font-size:13px;line-height:1.55;display:inline-block;margin-top:4px}
