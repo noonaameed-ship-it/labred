@@ -476,8 +476,8 @@ language plpgsql stable security definer set search_path = public, extensions as
 declare z int; r record;
 begin
   p_code := upper(trim(coalesce(p_code, '')));
-  if p_code !~ '^PP[0-9]-[0-9A-F]{10}$' then return; end if;
-  z := substr(p_code, 3, 1)::int;
+  if p_code !~ '^PP[0-9]{1,2}-[0-9A-F]{10}$' then return; end if;
+  z := substring(p_code from '^PP([0-9]{1,2})-')::int;
   for r in select p.user_id, coalesce(nullif(p.name, ''), k.name, 'Becario') as nm, p.data->'done'->('x' || z) as e
              from public.progress p left join public.ranking k on k.user_id = p.user_id loop
     if public.cert_code(r.user_id, z) = p_code and r.e is not null
@@ -601,8 +601,8 @@ language plpgsql stable security definer set search_path = public, extensions as
 declare z int; r record;
 begin
   p_code := upper(trim(coalesce(p_code, '')));
-  if p_code !~ '^PP[0-9]-[0-9A-F]{10}$' then return; end if;
-  z := substr(p_code, 3, 1)::int;
+  if p_code !~ '^PP[0-9]{1,2}-[0-9A-F]{10}$' then return; end if;
+  z := substring(p_code from '^PP([0-9]{1,2})-')::int;
   for r in select p.user_id, coalesce(nullif(p.name, ''), k.name, 'Becario') as nm, p.data->'done'->('x' || z) as e
              from public.progress p left join public.ranking k on k.user_id = p.user_id loop
     if public.cert_code(r.user_id, z) = p_code and r.e is not null
@@ -665,7 +665,7 @@ create table if not exists public.community_posts (
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   author text not null default 'Becario',
   kind text not null default 'pregunta' check (kind in ('pregunta','solucion','aporte','debate')),
-  zone integer check (zone between 0 and 9),
+  zone integer check (zone between 0 and 10),
   title text not null check (char_length(title) between 5 and 120),
   body text not null check (char_length(body) between 10 and 4000),
   solved boolean not null default false,
@@ -1036,3 +1036,28 @@ grant select, insert, update, delete on public.testimonials to authenticated;
 grant select, delete on public.leads to authenticated;
 grant select on public.testimonials to anon;
 grant usage, select on sequence public.testimonials_id_seq to authenticated;
+
+-- 20. Zona 10: códigos de certificado con dos dígitos (PP10-…) y comunidad hasta la zona 10.
+--     Para una base ya creada: ejecuta este bloque completo.
+create or replace function public.verify_cert(p_code text)
+returns table (name text, zone int, score int, passed_at text)
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare z int; r record;
+begin
+  p_code := upper(trim(coalesce(p_code, '')));
+  if p_code !~ '^PP[0-9]{1,2}-[0-9A-F]{10}$' then return; end if;
+  z := substring(p_code from '^PP([0-9]{1,2})-')::int;
+  for r in select p.user_id, coalesce(nullif(p.name, ''), k.name, 'Becario') as nm, p.data->'done'->('x' || z) as e
+             from public.progress p left join public.ranking k on k.user_id = p.user_id loop
+    if public.cert_code(r.user_id, z) = p_code and r.e is not null
+       and coalesce((r.e->>'examBest')::numeric, 0) >= 80 and r.e->>'v' = '2' then
+      return query select r.nm::text, z, (r.e->>'examBest')::numeric::int, coalesce(r.e->>'passAt', '');
+      return;
+    end if;
+  end loop;
+end $$;
+revoke all on function public.verify_cert(text) from public;
+grant execute on function public.verify_cert(text) to anon, authenticated;
+alter table public.community_posts drop constraint if exists community_posts_zone_check;
+alter table public.community_posts add constraint community_posts_zone_check check (zone between 0 and 10);
+notify pgrst, 'reload schema';
