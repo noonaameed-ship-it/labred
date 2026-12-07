@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python para redes: tu primer script con Netmiko · Curso de redes gratis | PacketPath</title>
+<meta name="description" content="Python para redes: tu primer script con Netmiko: Para automatizar redes no necesitas ser programador. Necesitas cinco ideas de Python y una librería que haga…">
+<link rel="canonical" href="https://packetpath.com.mx/aprende/python-para-redes-tu-primer-script-con-netmiko/">
+<meta property="og:title" content="Python para redes: tu primer script con Netmiko · Curso de redes gratis | PacketPath">
+<meta property="og:description" content="Python para redes: tu primer script con Netmiko: Para automatizar redes no necesitas ser programador. Necesitas cinco ideas de Python y una librería que haga…">
+<meta property="og:url" content="https://packetpath.com.mx/aprende/python-para-redes-tu-primer-script-con-netmiko/">
+<meta property="og:image" content="https://packetpath.com.mx/img/og.png?v=3">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1d24">
+<link rel="icon" type="image/svg+xml" href="/img/mark.svg">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css?v=202612070926">
+<link rel="stylesheet" href="/css/public.css?v=202612070926">
+<script>try{var t=localStorage.getItem('labred_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Python para redes: tu primer script con Netmiko","description":"Python para redes: tu primer script con Netmiko: Para automatizar redes no necesitas ser programador. Necesitas cinco ideas de Python y una librería que haga…","inLanguage":"es","learningResourceType":"Lesson","educationalLevel":"Intermedio","isAccessibleForFree":true,"url":"https://packetpath.com.mx/aprende/python-para-redes-tu-primer-script-con-netmiko/","provider":{"@type":"Organization","name":"PacketPath","url":"https://packetpath.com.mx/"},"isPartOf":{"@type":"Course","name":"Redes desde cero hasta stacking","url":"https://packetpath.com.mx/aprende/","provider":{"@type":"Organization","name":"PacketPath","url":"https://packetpath.com.mx/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aprende","item":"https://packetpath.com.mx/aprende/"},{"@type":"ListItem","position":2,"name":"Zona 14: Automatización","item":"https://packetpath.com.mx/aprende/#zona-14"},{"@type":"ListItem","position":3,"name":"Python para redes: tu primer script con Netmiko","item":"https://packetpath.com.mx/aprende/python-para-redes-tu-primer-script-con-netmiko/"}]}]}</script>
+</head>
+<body class="pub">
+<header class="pubtop"><a class="publogo" href="/" aria-label="PacketPath, inicio"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1d24"/><path d="M8 24V17.5Q8 13 12.5 13H19.5Q24 13 24 8.5" fill="none" stroke="#33d17f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="24" r="3.2" fill="#33d17f"/><circle cx="24" cy="8" r="3.2" fill="#33d17f"/><rect x="13.5" y="10.5" width="5" height="5" rx="1.2" fill="#f5b300"/></svg><span>Packet<b>Path</b></span></a>
+<nav aria-label="Secciones"><a href="/aprende/" aria-current="page">Aprende</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a class="pubcta" href="/#entrar">Entrar</a></nav></header>
+<main id="main"><div class="pubwrap"><article class="lec pubart">
+<nav class="crumb" aria-label="Ruta"><a href="/aprende/">Aprende</a> / <a href="/aprende/#zona-14">Zona 14 · Automatización</a></nav>
+<h1>Python para redes: tu primer script con Netmiko</h1>
+<div class="pubstory"><span class="tid">El ticket</span><p>Pepe Toño nunca ha programado. "Yo soy de redes, no de código." Beto le enseña cinco líneas: "Si sabes escribir show version en un switch, sabes lo que este script hace. Solo que lo hace en 84 switches mientras tú tomas café."</p></div>
+<div class="lintro"><p>Para automatizar redes no necesitas ser programador. Necesitas cinco ideas de Python y una librería que haga el trabajo pesado.</p></div><section class="lsec"><header class="lsh"><span class="lnum">01</span><h2>Las cinco ideas de Python que usas</h2></header><div class="lsb"><table><tr><th>Idea</th><th>Ejemplo</th></tr><tr><td><strong>Variable</strong></td><td><code>ip = "10.0.0.1"</code></td></tr><tr><td><strong>Lista</strong> (varios valores en orden)</td><td><code>ips = ["10.0.0.1", "10.0.0.2"]</code></td></tr><tr><td><strong>Diccionario</strong> (claves y valores)</td><td><code>sw = {"host": "10.0.0.1"}</code></td></tr><tr><td><strong>Ciclo</strong></td><td><code>for ip in switches:</code></td></tr><tr><td><strong>Manejo de errores</strong></td><td><code>try:</code> … <code>except:</code> para que un switch caído no detenga el resto</td></tr></table></div></section><section class="lsec"><header class="lsh"><span class="lnum">02</span><h2>El script: respaldo de todos los switches</h2></header><div class="lsb"><pre class="code">from netmiko import ConnectHandler
+from getpass import getpass
+
+usuario = "netadmin"
+clave = getpass("Contraseña: ")
+switches = [
+    {"host": "192.168.50.21", "device_type": "cisco_ios"},
+    {"host": "192.168.50.22", "device_type": "aruba_aoscx"},
+    {"host": "192.168.50.23", "device_type": "juniper_junos"},
+]
+
+for sw in switches:
+    try:
+        con = ConnectHandler(**sw, username=usuario, password=clave)
+        cfg = con.send_command("show running-config" if sw["device_type"] != "juniper_junos" else "show configuration | display set")
+        with open(f"{sw['host']}.txt", "w") as f:
+            f.write(cfg)
+        con.disconnect()
+        print("OK", sw["host"])
+    except Exception as e:
+        print("FALLÓ", sw["host"], e)</pre></div></section><section class="lsec"><header class="lsh"><span class="lnum">03</span><h2>Leer y cambiar</h2></header><div class="lsb"><ul class="pasos"><li><code>send_command("show …")</code> devuelve el texto de la salida. Con <code>use_textfsm=True</code>, en muchos comandos te lo devuelve ya convertido en lista de diccionarios.</li><li><code>send_config_set(["vlan 30", "name INVITADOS"])</code> entra a configuración, manda las líneas y sale.</li><li>Los <code>device_type</code> cambian por fabricante: <code>cisco_ios</code> (o <code>cisco_xe</code>), <code>aruba_aoscx</code>, <code>juniper_junos</code>. Con el equivocado, el script no entiende los prompts.</li></ul><div class="ejr"><p class="ejh">Ejemplo resuelto · el switch que detenía todo</p><p>El primer script de Pepe Toño se paraba en el switch 12 (apagado por mantenimiento) y los otros 72 nunca se respaldaban. Con <code>try/except</code> el script registra "FALLÓ 192.168.50.32: timeout" y sigue con el siguiente. Al final, un resumen: 83 OK, 1 falló.</p></div><p class="pubplay">🎮 ¿qué hace esta línea? <a href="/#leccion-y2">Juégalo en la lección interactiva →</a></p></div></section>
+<section class="lsec pubreal"><h2>Así lo ves en la vida real</h2><p>Antes de correr un script de cambios contra 84 equipos, córrelo contra <strong>uno</strong> de laboratorio, luego contra dos de producción, y luego contra el resto. Y guarda la salida de cada corrida: si algo sale mal, sabes exactamente en qué equipo y con qué mensaje.</p></section>
+<section class="pubdefs"><h2>Palabras clave</h2><dl><dt>Diccionario</dt><dd>Estructura de Python con pares clave: valor.</dd><dt>ConnectHandler</dt><dd>Función de Netmiko que abre la sesión SSH con el equipo.</dd><dt>TextFSM</dt><dd>Plantillas que convierten texto de show en datos estructurados.</dd></dl></section>
+<section class="pubquiz"><h2>Ponte a prueba</h2><p class="small">Piensa tu respuesta y después ábrela. En la <a href="/#leccion-y2">lección interactiva</a> hay más preguntas y suma puntos.</p><div class="pq"><p><b>1.</b> ¿Qué estructura guarda host y device_type juntos?</p><ol type="a"><li>Un diccionario</li><li>Una lista de números</li><li>Un ciclo for</li><li>Un try</li></ol><details><summary>Ver respuesta</summary><p><b>Un diccionario</b>. Claves y valores.</p></details></div><div class="pq"><p><b>2.</b> ¿Para qué sirve try/except en el script?</p><ol type="a"><li>Que un switch que falla no detenga a los demás</li><li>Que el script corra en paralelo en todos los switches</li><li>Que la contraseña no se vea al escribirla</li><li>Que Netmiko detecte el fabricante automáticamente</li></ol><details><summary>Ver respuesta</summary><p><b>Que un switch que falla no detenga a los demás</b>. Seguir con el resto.</p></details></div><div class="pq"><p><b>3.</b> device_type de Netmiko para AOS-CX</p><ol type="a"><li>aruba_aoscx</li><li>aruba_os</li><li>hp_procurve</li><li>cisco_ios</li></ol><details><summary>Ver respuesta</summary><p><b>aruba_aoscx</b>. ArubaCxSSH.</p></details></div><div class="pq"><p><b>4.</b> device_type para Junos</p><ol type="a"><li>juniper_junos</li><li>junos_netconf</li><li>juniper_srx</li><li>junos_ssh</li></ol><details><summary>Ver respuesta</summary><p><b>juniper_junos</b>. Netmiko.</p></details></div></section>
+<aside class="pubcard"><h2>Ahora hazlo con tus manos</h2><p>En PacketPath esta lección viene con preguntas que suman puntos, minijuegos y labs en consola de Cisco, Aruba y Juniper. Gratis.</p><p class="pubbtns"><a class="btnl" href="/#leccion-y2">Abrir la lección interactiva</a><a class="btn" href="/juegos/">Ver los juegos</a></p></aside>
+<nav class="pubpn" aria-label="Lecciones"><a href="/aprende/automatizar-por-que-y-por-donde-empezar/"><span class="small">← Anterior</span><b>Automatizar: por qué y por dónde empezar</b></a><a class="nx" href="/aprende/apis-pedirle-datos-al-equipo-en-json/"><span class="small">Siguiente →</span><b>APIs: pedirle datos al equipo en JSON</b></a></nav>
+</article>
+<aside class="pubside"><h2>Zona 14 · Automatización</h2><ol><li><a href="/aprende/automatizar-por-que-y-por-donde-empezar/">Automatizar: por qué y por dónde empezar</a></li><li aria-current="page"><a href="/aprende/python-para-redes-tu-primer-script-con-netmiko/">Python para redes: tu primer script con Netmiko</a></li><li><a href="/aprende/apis-pedirle-datos-al-equipo-en-json/">APIs: pedirle datos al equipo en JSON</a></li><li><a href="/aprende/ansible-describir-el-estado-y-aplicarlo-a-muchos/">Ansible: describir el estado y aplicarlo a muchos</a></li><li><a href="/aprende/automatizar-sin-romper-pruebas-revision-y-reversa/">Automatizar sin romper: pruebas, revisión y reversa</a></li></ol><p><a href="/aprende/">Ver todo el temario →</a></p></aside></div></main>
+<footer class="pubfoot"><div><b>PacketPath</b> · practica redes como si ya trabajaras en ello: fundamentos, VLAN, subredes, Spanning Tree, ruteo, seguridad del acceso y Wi-Fi empresarial con labs de consola en Cisco, Aruba y Juniper. Gratis y en español.</div>
+<nav aria-label="Más"><a href="/aprende/">Temario</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a href="/equipos/">Escuelas y empresas</a><a href="/#ayuda">Ayuda</a><a href="/#privacidad">Privacidad</a></nav><nav aria-label="Contacto y redes" class="psoc"><a href="https://www.instagram.com/packetpathacademy/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@packetpathacademy" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/packetpath/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:packetpathacademy@gmail.com">packetpathacademy@gmail.com</a></nav></footer>
+<script src="/js/ejdata.js?v=202612070926" defer></script><script src="/js/ejsim.js?v=202612070926" defer></script><script>addEventListener('DOMContentLoaded',()=>{try{window.hydrateEj&&hydrateEj(document.querySelector('.pubart'))}catch(e){}})</script>
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2634746b1fbb4860bf17ca12e2ed624f"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -80,6 +80,16 @@
 <url><loc>https://packetpath.com.mx/aprende/syslog-lo-que-el-equipo-te-esta-diciendo/</loc><lastmod>2026-12-07</lastmod></url>
 <url><loc>https://packetpath.com.mx/aprende/leer-una-captura-con-wireshark/</loc><lastmod>2026-12-07</lastmod></url>
 <url><loc>https://packetpath.com.mx/aprende/operar-alertas-que-sirven-capacidad-e-incidentes/</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://packetpath.com.mx/aprende/automatizar-por-que-y-por-donde-empezar/</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://packetpath.com.mx/aprende/python-para-redes-tu-primer-script-con-netmiko/</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://packetpath.com.mx/aprende/apis-pedirle-datos-al-equipo-en-json/</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://packetpath.com.mx/aprende/ansible-describir-el-estado-y-aplicarlo-a-muchos/</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://packetpath.com.mx/aprende/automatizar-sin-romper-pruebas-revision-y-reversa/</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://packetpath.com.mx/aprende/ipv6-en-serio-tipos-de-direccion-y-el-plan-de-la-red/</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://packetpath.com.mx/aprende/slaac-dhcpv6-y-el-anuncio-del-router/</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://packetpath.com.mx/aprende/seguridad-y-operacion-de-ipv6/</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://packetpath.com.mx/aprende/qos-para-voz-por-que-se-corta-una-llamada/</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://packetpath.com.mx/aprende/qos-en-la-practica-configurar-y-comprobar/</loc><lastmod>2026-12-07</lastmod></url>
 <url><loc>https://packetpath.com.mx/herramientas/</loc><lastmod>2026-12-07</lastmod></url>
 <url><loc>https://packetpath.com.mx/herramientas/calculadora-subredes/</loc><lastmod>2026-12-07</lastmod></url>
 <url><loc>https://packetpath.com.mx/herramientas/mascaras/</loc><lastmod>2026-12-07</lastmod></url>
