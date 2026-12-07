@@ -12,6 +12,7 @@ window.D3={
  d6a:{z:6,t:'Lab 3D: el CORE como gateway'},d6b:{z:6,t:'Lab 3D: salida a Internet y DHCP central'},
  d7a:{z:7,t:'Lab 3D: prepara la sucursal (ruta estática)'},d7b:{z:7,t:'Lab 3D: OSPF con la sucursal'},
  d8a:{z:8,t:'Lab 3D: port security en el piso'},d8b:{z:8,t:'Lab 3D: DHCP snooping contra el router casero'},
+ d9a:{z:9,t:'Lab 3D: conecta y energiza el AP'},d9b:{z:9,t:'Lab 3D: 802.1X en los escritorios'},
  k5:{z:5,t:'Consola a ciegas: stack y multichasis',h:'#consola-ciego',tid:'TK-5060',g:'txt:SOLO'}};
 for(const[id,o]of Object.entries(D3)){const L=LEVELS[o.z];if(!L||!L.items)continue;if(L.items.some(i=>i.id===id))continue;
  const ix=L.items.findIndex(i=>i.exam);const it={id,t:o.t,h:o.h||'#sitio-'+id,d3:true};if(ix<0)L.items.push(it);else L.items.splice(ix,0,it)}

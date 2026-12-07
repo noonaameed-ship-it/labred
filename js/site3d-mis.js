@@ -1,5 +1,5 @@
 /* PacketPath · misiones de los labs 3D y de consola (compartidas). */
-import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs,z7i,z7nb,z7routes,z8ps,z8snoop,z8trust} from './site3d-cli.js?v=202612061826';
+import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs,z7i,z7nb,z7routes,z8ps,z8snoop,z8trust,z9poe,z9rad,z9port} from './site3d-cli.js?v=202612061835';
 export const key=(a,b)=>[a,b].sort().join('|');
 const FULL1=[['PP:01','ACC1:Gi0/1','utp'],['PP:02','ACC1:Gi0/2','utp'],['PP:03','ACC2:Gi0/1','utp'],['PP:04','ACC2:Gi0/2','utp']];
 const FULL2=[['ACC1:Te0/1','CORE:Te0/1','fibra'],['ACC2:Te0/1','CORE:Te0/2','fibra']];
@@ -20,7 +20,7 @@ const BASE2={host:'ACC2',vlans:VV,access:{'Gi0/1':10,'Gi0/2':20},trunk:{'Te0/1':
 const SAVE=v=>v==='juniper'?'commit':'write memory';
 const SH={ifs:{cisco:'show interfaces status',aruba:'show interface brief',juniper:'show interfaces terse'},stp:{cisco:'show spanning-tree',aruba:'show spanning-tree',juniper:'show spanning-tree bridge'},lacp:{cisco:'show etherchannel summary',aruba:'show lacp interfaces',juniper:'show lacp interfaces'}};
 const saveGoal=n=>({t:v=>v==='juniper'?'Aplica los cambios con commit':'Guarda la configuración ('+SAVE(v)+')',ok:D=>{const d=D[n];return d.saved&&(d.v!=='juniper'||!d.cand||JSON.stringify(d.cand)===JSON.stringify(pickCfg(d)))}});
-const pickCfg=d=>{const o={};['host','vlans','ifs','lags','svi','gw','stp','aecount','l3','jx','vcpre','vcm','z7','z8'].forEach(k=>o[k]=d[k]);return o};
+const pickCfg=d=>{const o={};['host','vlans','ifs','lags','svi','gw','stp','aecount','l3','jx','vcpre','vcm','z7','z8','z9'].forEach(k=>o[k]=d[k]);return o};
 const code=a=>'<pre class="s3code">'+a.join('\n')+'</pre>';
 const MIS=[
  {id:'d0a',z:'Zona 0',t:'Conecta los escritorios',
@@ -229,7 +229,31 @@ const MIS=[
   hints:[()=>'Con snooping, el switch solo cree las respuestas de DHCP que llegan por puertos confiables. Si no marcas el uplink, también tira las respuestas del DHCP real y todos quedan en 169.254.',
    v=>v==='cisco'?'Global: ip dhcp snooping e ip dhcp snooping vlan 10,20. En interface te0/1: ip dhcp snooping trust.':v==='aruba'?'Global: dhcpv4-snooping. Dentro de vlan 10 y de vlan 20: dhcpv4-snooping. En interface 1/1/25 (el uplink): dhcpv4-snooping trust.':'Por VLAN: set vlans VENTAS forwarding-options dhcp-security (y RRHH). Los troncales ya son confiables y los accesos no. Luego commit.',
    v=>code(v==='cisco'?['enable','configure terminal','ip dhcp snooping','ip dhcp snooping vlan 10,20','interface te0/1',' ip dhcp snooping trust','end','show ip dhcp snooping','write memory']:v==='aruba'?['configure terminal','dhcpv4-snooping','vlan 10','  dhcpv4-snooping','vlan 20','  dhcpv4-snooping','interface 1/1/25','  dhcpv4-snooping trust','end','show dhcpv4-snooping','write memory']:['configure','set vlans VENTAS forwarding-options dhcp-security','set vlans RRHH forwarding-options dhcp-security','commit','run show dhcp-security binding'])],
-  done:'Si alguien vuelve a conectar un router casero, sus respuestas de DHCP se tiran en el puerto. Las PCs solo aceptan IP del DHCP de la empresa.',go:['#lab-8b','Practicar DHCP snooping en el simulador']}
+  done:'Si alguien vuelve a conectar un router casero, sus respuestas de DHCP se tiran en el puerto. Las PCs solo aceptan IP del DHCP de la empresa.',go:['#lab-8b','Practicar DHCP snooping en el simulador']},
+ {id:'d9a',z:'Zona 9',t:'Conecta y energiza el access point',con:'ACC1',
+  story:'Llegó el AP del piso y lo montaron en el techo, sobre el escritorio D-03. Su cable baja al patch panel, puerto 03. Lupita: "Conecta el patch 03 al puerto 3 de ACC1. Ese puerto era de una cámara y alguien le apagó el PoE. Préndelo y déjalo troncal: la VLAN 50 AP-MGMT como nativa para que el AP tome su IP, y la 10 (empleados) y la 30 (INVITADOS) etiquetadas, una por SSID."',
+  pre:[['PP:01','ACC1:Gi0/1','utp'],['PP:02','ACC1:Gi0/2','utp'],['PP:04','ACC2:Gi0/2','utp']].concat(FULL2),req:[['PP:03','ACC1:Gi0/3','utp']].concat(CON('ACC1')),
+  cfg:D=>{preCfg(D.ACC1,{host:'ACC1',vlans:{...VV,30:'INVITADOS',50:'AP-MGMT'},access:{'Gi0/1':10,'Gi0/2':20},trunk:{'Te0/1':[[10,20,30,50]]},stp:1});D.ACC1.z9={poeoff:['Gi0/3'],rsrv:{},rhost:{},rads:{},prof:{},dif:{}};preCfg(D.ACC2,BASE2);preCfg(D.CORE,BASEC)},
+  goals:[{t:v=>'PoE encendido en '+pn(v,'Gi0/3'),ok:D=>z9poe(D.ACC1,'Gi0/3')},
+   {t:v=>pn(v,'Gi0/3')+' troncal con la VLAN 50 nativa (gestión del AP)',ok:D=>{const i=D.ACC1.ifs['Gi0/3'];return!!i&&i.mode==='trunk'&&i.native===50&&i.up}},
+   {t:()=>'…y con las VLAN 10 y 30 permitidas (los dos SSID)',ok:D=>G.trunk(D.ACC1,'Gi0/3',[10,30])},
+   {t:v=>'Compruébalo ('+(v==='cisco'?'show power inline':v==='aruba'?'show power-over-ethernet':'show poe interface')+')',ok:D=>!!D.ACC1.ran.poe&&z9poe(D.ACC1,'Gi0/3')},saveGoal('ACC1')],
+  hints:[()=>'El AP vive del switch: energía por PoE, su propia IP por la VLAN nativa (sin etiqueta) y cada SSID con la etiqueta de su VLAN. Primero el patch cord del 03 al puerto 3 de ACC1.',
+   v=>v==='cisco'?'En interface g0/3: power inline auto, switchport mode trunk, switchport trunk native vlan 50 y switchport trunk allowed vlan 10,30,50.':v==='aruba'?'En interface 1/1/3: no shutdown, power-over-ethernet, vlan trunk native 50 y vlan trunk allowed 10,30,50.':'Borra el disable del PoE (delete poe interface ge-0/0/2 disable), pon el puerto en modo trunk con miembros VENTAS, INVITADOS y AP-MGMT y native-vlan-id 50. Luego commit.',
+   v=>code(v==='cisco'?['enable','configure terminal','interface g0/3',' description AP-PISO',' power inline auto',' switchport mode trunk',' switchport trunk native vlan 50',' switchport trunk allowed vlan 10,30,50','end','show power inline','write memory']:v==='aruba'?['configure terminal','interface 1/1/3','  description AP-PISO','  no shutdown','  power-over-ethernet','  vlan trunk native 50','  vlan trunk allowed 10,30,50','end','show power-over-ethernet','write memory']:['configure','delete poe interface ge-0/0/2 disable','set interfaces ge-0/0/2 unit 0 family ethernet-switching interface-mode trunk','set interfaces ge-0/0/2 unit 0 family ethernet-switching vlan members [ VENTAS INVITADOS AP-MGMT ]','set interfaces ge-0/0/2 native-vlan-id 50','commit','run show poe interface'])],
+  done:'El AP enciende, toma su IP en la VLAN 50 y publica los dos SSID: cada uno sale con la etiqueta de su VLAN.',go:['#lab-9','Practicar el puerto del AP en el simulador']},
+ {id:'d9b',z:'Zona 9',t:'802.1X en los escritorios',con:'ACC1',
+  story:'Un visitante conectó su laptop en el escritorio D-02 y tuvo red. Seguridad pide 802.1X en los puertos de escritorio de ACC1 (D-01 y D-02) contra el RADIUS 192.168.50.20, con la clave compartida PacketPath#9. Beto: "El switch solo pregunta; el RADIUS decide. Verifica las sesiones y guarda."',
+  pre:FULL1.concat(FULL2),req:CON('ACC1'),
+  cfg:D=>{preCfg(D.ACC1,{...BASE1,trunk:{'Te0/1':[[10,20]]},stp:1});preCfg(D.ACC2,BASE2);preCfg(D.CORE,BASEC)},
+  goals:[{t:()=>'Servidor RADIUS 192.168.50.20 con la clave PacketPath#9',ok:D=>{const r=z9rad(D.ACC1);return r.ip==='192.168.50.20'&&r.key==='PacketPath#9'}},
+   {t:()=>'802.1X activado de forma global',ok:D=>z9rad(D.ACC1).glob},
+   {t:v=>'802.1X en '+pn(v,'Gi0/1')+' y '+pn(v,'Gi0/2'),ok:D=>z9port(D.ACC1,'Gi0/1')&&z9port(D.ACC1,'Gi0/2')},
+   {t:v=>'Revisa las sesiones ('+(v==='cisco'?'show authentication sessions':v==='aruba'?'show port-access clients':'show dot1x interface')+')',ok:D=>!!D.ACC1.ran.dot1x&&z9port(D.ACC1,'Gi0/1')},saveGoal('ACC1')],
+  hints:[()=>'Tres partes: el RADIUS (IP y clave compartida idéntica), 802.1X global y 802.1X en cada puerto de escritorio.',
+   v=>v==='cisco'?'aaa new-model; radius server RAD1 con address ipv4 y key; aaa authentication dot1x default group radius; dot1x system-auth-control. En g0/1 y g0/2: authentication port-control auto y dot1x pae authenticator.':v==='aruba'?'radius-server host 192.168.50.20 key plaintext PacketPath#9; aaa authentication port-access dot1x authenticator enable. En 1/1/1 y 1/1/2: aaa authentication port-access dot1x authenticator y luego enable.':'set access radius-server con secret; un profile DOT1X con authentication-order radius y su authentication-server; set protocols dot1x authenticator authentication-profile-name DOT1X y una interface por puerto. Luego commit.',
+   v=>code(v==='cisco'?['enable','configure terminal','aaa new-model','radius server RAD1',' address ipv4 192.168.50.20 auth-port 1812 acct-port 1813',' key PacketPath#9','exit','aaa authentication dot1x default group radius','dot1x system-auth-control','interface range g0/1 - 2',' authentication port-control auto',' dot1x pae authenticator','end','show authentication sessions','write memory']:v==='aruba'?['configure terminal','radius-server host 192.168.50.20 key plaintext PacketPath#9','aaa authentication port-access dot1x authenticator enable','interface 1/1/1','  aaa authentication port-access dot1x authenticator','    enable','    exit','interface 1/1/2','  aaa authentication port-access dot1x authenticator','    enable','end','show port-access clients','write memory']:['configure','set access radius-server 192.168.50.20 secret PacketPath#9','set access profile DOT1X authentication-order radius','set access profile DOT1X radius authentication-server 192.168.50.20','set protocols dot1x authenticator authentication-profile-name DOT1X','set protocols dot1x authenticator interface ge-0/0/0 supplicant single','set protocols dot1x authenticator interface ge-0/0/1 supplicant single','commit','run show dot1x interface'])],
+  done:'La PC de la empresa se autentica con su certificado; una laptop sin credenciales ya no tiene red en esos escritorios.',go:['#lab-9b','Practicar 802.1X en el simulador']}
 ];
 const PSOK=(d,g)=>{const x=z8ps(d,g);return x.on&&x.max===1&&x.sticky&&x.viol==='shutdown'};
 function Z7SUC(d,ospf){preCfg(d,{host:'SUCURSAL',vlans:{210:'TIENDA',900:'WAN'},access:{'Gi0/1':210,'Te0/4':900},svi:{210:['192.168.210.1',24],900:['10.1.0.2',30]}});d.iprt=1;
@@ -362,11 +386,34 @@ const CASES=[
    goals:null,hints:null,
    done:'Solo el DHCP del despacho puede dar IP. Las computadoras renuevan y vuelven a 192.168.10.x.'},
   rev:{5:'En diez minutos entendió lo que pasaba, nos explicó sin rodeos y ya no se puede repetir. ¡Y no tuvimos que cambiar de proveedor!',4:'Encontró el problema rápido y lo dejó blindado. Muy recomendable.',3:'Quedó funcionando, aunque tardó en dar con la causa.',2:'Funcionó, pero no me quedó claro qué pasó.',1:'Nos quería vender cosas que no necesitábamos.'},
-  s:{q:'¿Entonces el proveedor no tuvo nada que ver?',o:[{t:'Nada. El router del practicante contestaba antes que el servidor de la oficina y les daba IP de su red. Ahora el switch solo acepta respuestas de DHCP por el puerto que va al servidor real; si alguien conecta otro router, se ignoran.',ok:1,a:'¡Qué bueno que no nos cambiamos! Ahora entiendo. Gracias.'},{t:'Fue un problema técnico, ya quedó.',a:'Me gustaría entender qué pasó, para que no se repita.'},{t:'Un poco sí; mejor cámbiense.',a:'Pero usted lo arregló sin tocar nada del proveedor…'}]}}
+  s:{q:'¿Entonces el proveedor no tuvo nada que ver?',o:[{t:'Nada. El router del practicante contestaba antes que el servidor de la oficina y les daba IP de su red. Ahora el switch solo acepta respuestas de DHCP por el puerto que va al servidor real; si alguien conecta otro router, se ignoran.',ok:1,a:'¡Qué bueno que no nos cambiamos! Ahora entiendo. Gracias.'},{t:'Fue un problema técnico, ya quedó.',a:'Me gustaría entender qué pasó, para que no se repita.'},{t:'Un poco sí; mejor cámbiense.',a:'Pero usted lo arregló sin tocar nada del proveedor…'}]}},
+ {id:'c6',site:'Hotel Casa Azul',t:'"Desde que cambiaron el AP no hay Wi-Fi en el lobby"',sum:'El hotel cambió el access point del lobby por uno nuevo y desde entonces no aparece ninguna red.',
+  client:{name:'Lic. Fernanda Ortiz',short:'la gerente Fernanda',shirt:0x1e40af,pants:0x111827,hair:0x3f2a1d,skin:0xc99a6e,where:'junto a los escritorios'},
+  brief:['Hotel Casa Azul: cambiaron el access point del lobby y ya no hay Wi-Fi. Los huéspedes se quejan en recepción.','Su switch es el ACC1 del rack. Antes de culpar al AP nuevo, pregunta qué cambió y cómo estaba conectado el viejo.'],
+  intro:['Buenas tardes. Cambiamos el access point del lobby por uno más moderno y desde ayer no aparece ninguna red.','Los huéspedes ya dejaron dos reseñas malas. ¿El AP nuevo vino defectuoso?'],
+  q:[{t:'¿El AP nuevo enciende? ¿Tiene alguna luz?',k:'good',note:'el AP nuevo no enciende: el viejo tenía su propio eliminador de corriente',a:'No prende nada. El viejo tenía un eliminador enchufado a la pared; este dicen que se alimenta "por el cable".'},
+   {t:'¿Qué redes debe dar y quién las usa?',k:'good',note:'dos SSID: personal del hotel (VLAN 10) y huéspedes (VLAN 30); gestión del AP en la VLAN 50',a:'Dos: la del personal y la de huéspedes, que deben estar separadas. El proveedor dejó una nota: "personal VLAN 10, huéspedes VLAN 30, gestión del AP VLAN 50".'},
+   {t:'¿A qué puerto del switch llega el cable del lobby?',k:'good',note:'lobby → patch panel 03 → ACC1 puerto 3',a:'Según la etiqueta, al patch 03, y de ahí al puerto 3 del switch.'},
+   {t:'¿Cuántas habitaciones tiene el hotel?',k:'meh',a:'Veinticuatro. ¿Eso cambia algo para el lobby?'},
+   {t:'¿Y si mejor contratan internet aparte para el lobby?',k:'bad',a:'¿Otra línea? Teníamos Wi-Fi hasta antier con la misma.'}],
+  p:[{t:'El AP nuevo no viene mal: se alimenta por PoE y el puerto del switch no se lo da. Enciendo el PoE y dejo el puerto troncal: la VLAN 50 nativa para el AP y la 10 y la 30 etiquetadas, una por red.',ok:1,a:'¿O sea que el AP estaba bien y solo le faltaba "corriente por el cable"? ¡Qué alivio!'},
+   {t:'Devolver el AP y volver a poner el viejo.',a:'El viejo ya se lo llevó el proveedor… y era muy lento.'},
+   {t:'Conectar el AP en la VLAN de huéspedes y ya.',a:'¿Y la red del personal? Recepción la necesita para el sistema de reservaciones.'}],
+  m:[{t:'Un patch cord y 20 minutos con el switch. Nada que comprar.',ok:1,a:'Perfecto, sin gastos extra.'},{t:'Un inyector PoE y un eliminador nuevos.',a:'¿Más aparatos? ¿El switch no puede dar esa corriente?'},{t:'Un switch nuevo.',a:'El switch funciona bien con todo lo demás…'}],
+  w:[{t:'Hoy a las 15:00, después del check-out y antes del check-in. Son 20 minutos.',ok:1,when:'Hoy 15:00',a:'Esa hora es perfecta: el lobby está vacío.'},{t:'El viernes a mediodía.',a:'¿Tres días más sin Wi-Fi en el lobby? No, por favor.'},{t:'Ahorita, con el lobby lleno.',a:'Hay huéspedes registrándose; mejor en un momento tranquilo.'}],
+  impl:{t:'Hotel: el AP del lobby',con:'ACC1',noRing:true,
+   story:'15:00, lobby vacío. Conecta el patch 03 al puerto 3 de ACC1. Enciende el PoE y deja el puerto troncal con la VLAN 50 nativa y la 10 y la 30 etiquetadas.',
+   pre:[['PP:01','ACC1:Gi0/1','utp'],['PP:02','ACC1:Gi0/2','utp'],['PP:04','ACC2:Gi0/2','utp']].concat(FULL2),req:[['PP:03','ACC1:Gi0/3','utp'],['LAP:USB','ACC1:CON','consola']],
+   cfg:D=>{const m=MIS.find(x=>x.id==='d9a');m.cfg(D);D.ACC1.host='CASAZUL-SW1'},
+   goals:null,hints:null,
+   done:'El AP del lobby enciende y publica la red del personal y la de huéspedes, cada una en su VLAN.'},
+  rev:{5:'Entendió en cinco minutos lo que el proveedor no nos explicó y dejó todo funcionando sin comprar nada. ¡Excelente!',4:'Rápido y claro. Los huéspedes ya tienen Wi-Fi.',3:'Quedó, aunque le costó encontrar el problema.',2:'Funcionó, pero me quedé sin entender qué pasaba.',1:'Nos quería vender equipo que no necesitábamos.'},
+  s:{q:'¿Entonces el AP nuevo no estaba defectuoso?',o:[{t:'No. Se alimenta por el cable (PoE) y ese puerto tenía la energía apagada. Además lo dejé listo para sus dos redes: cada una viaja en su propia VLAN, así que huéspedes y personal siguen separados.',ok:1,a:'¡Qué bueno que no lo devolvimos! Gracias por explicarlo.'},{t:'Era un detalle técnico.',a:'Me gustaría entenderlo, para el próximo cambio.'},{t:'Sí, un poco; mejor cámbienlo.',a:'Pero ya funciona…'}]}}
 ];
 
 {const c4=CASES.find(c=>c.id==='c4'),m7=MIS.find(x=>x.id==='d7a');if(c4&&m7){c4.impl.goals=m7.goals;c4.impl.hints=m7.hints}}
 {const c5=CASES.find(c=>c.id==='c5'),m8=MIS.find(x=>x.id==='d8b');if(c5&&m8){c5.impl.goals=m8.goals;c5.impl.hints=m8.hints}}
+{const c6=CASES.find(c=>c.id==='c6'),m9=MIS.find(x=>x.id==='d9a');if(c6&&m9){c6.impl.goals=m9.goals;c6.impl.hints=m9.hints}}
 MIS.sort((a,b)=>(a.id==='t1')-(b.id==='t1')||a.id.localeCompare(b.id));
 /* ---------- Zona 5 por fabricante: stack y multichasis ---------- */
 const MC2=[['CORE:Te0/3','CORE2:Te0/3','fibra'],['CORE:Te0/4','CORE2:Te0/4','fibra'],['CORE:Gi0/22','CORE2:Gi0/22','utp'],['ACC1:Te0/1','CORE:Te0/1','fibra'],['ACC1:Te0/2','CORE2:Te0/1','fibra']];
