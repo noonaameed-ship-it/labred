@@ -436,7 +436,7 @@ LEVELS[0].items=[it('n0-1','Qué es una red y quién es quién','#leccion-n1'),i
 LEVELS[0].d='Desde cero: equipos, modelo OSI, cables, direcciones, TCP/UDP, Wi-Fi, cómo se arma una empresa, diagnóstico y seguridad básica.';
 var z1=LEVELS[1].items,ix=function(a,id){return a.findIndex(function(x){return x.id===id})};
 if(ix(z1,'l0-4')<0){z1.splice(ix(z1,'tsh1'),0,it('l0-4','El estado de los puertos','#leccion-0-4'));z1.splice(ix(z1,'lab1b'),0,it('lab1c','Lab: tres switches, el edificio','#lab-1c'),it('tsh1b','Troubleshooting: el edificio','#lab-t1b'))}
-LEVELS[1].d='Qué viaja por el cable, cómo piensa un switch, VLAN, la consola, el estado de los puertos y cinco labs en Cisco, Aruba o Juniper.';
+LEVELS[1].d='Qué viaja por el cable, cómo piensa un switch, VLAN, la consola, el estado de los puertos y cinco labs en Cisco, Aruba, Juniper o Extreme.';
 var z3=LEVELS[3].items;
 if(ix(z3,'t3-4')<0){z3.splice(ix(z3,'tsh3')+1,0,it('t3-4','VLAN de voz: teléfonos IP','#leccion-t34'),it('lab3c','Lab: migra la nativa en producción','#lab-3c'),it('t3-5','Seguridad en trunks y puertos','#leccion-t35'),it('tsh3b','Troubleshooting: el reporte de auditoría','#lab-t3b'))}
 LEVELS[3].d='Etiqueta 802.1Q, poda, VLAN nativa, leer show, VLAN de voz, seguridad de trunks y cinco labs: guiado, troubleshooting, migración y a ciegas.';

@@ -261,7 +261,7 @@ window.LABEXP10={q:'En el proyecto completo, ¿en qué orden implementaste el pi
  model:'L2 (VLAN, uplink, escritorios) → AP (PoE, troncal) → 802.1X → gestión (nombre, usuario, SSH, NTP, syslog) → pruebas (pasa / debe fallar) → diagnóstico por tramos contra el plan.'};
 
 var it=function(id,t,h){return{id:id,t:t,h:h}};
-LEVELS[10]={n:10,t:'Proyecto real completo',d:'Del requerimiento a la entrega: diseño, gestión segura (SSH, NTP, syslog), plan de cambio, pruebas de aceptación, operación y un piso completo implementado de punta a punta en Cisco, Aruba y Juniper.',items:[
+LEVELS[10]={n:10,t:'Proyecto real completo',d:'Del requerimiento a la entrega: diseño, gestión segura (SSH, NTP, syslog), plan de cambio, pruebas de aceptación, operación y un piso completo implementado de punta a punta en Cisco, Aruba, Juniper y Extreme.',items:[
  it('p10-1','Del requerimiento al diseño','#leccion-q1'),it('p10-2','Gestión segura: SSH, usuarios, NTP y syslog','#leccion-q2'),it('lab10','Lab: gestión segura del switch nuevo','#lab-10'),it('p10-3','Implementar sin sustos: el plan de cambio','#leccion-q3'),it('lab10b','Lab: el piso nuevo de punta a punta','#lab-10b'),it('p10-4','Pruebas de aceptación y entrega','#leccion-q4'),it('p10-5','Operar y mejorar','#leccion-q5'),it('tsh10','Troubleshooting: la entrega del piso','#lab-t10'),it('lab10c','A ciegas: el proyecto completo','#lab-10c'),
  {id:'x10',t:'Certificación final',h:'#examen-10',exam:true}]};
 Object.assign(TID,{'p10-1':'L10-01','p10-2':'L10-02','lab10':'TK-10001','p10-3':'L10-03','lab10b':'TK-10002','p10-4':'L10-04','p10-5':'L10-05','tsh10':'TK-10050','lab10c':'TK-10003','x10':'CERT-10','sim10':'SIM-10'});

@@ -252,3 +252,56 @@ Object.assign(TID,{'ha16-1':'L16-01','ha16-2':'L16-02','ha16-3':'L16-03','ha16-4
 Object.assign(GLYPH,{'ha16-1':'txt:VRRP','ha16-2':'txt:TRK','ha16-3':'txt:MC','ha16-4':'txt:IGMP','ha16-5':'txt:SDW','x16':'cert'});
 if(typeof RANKS!=='undefined'&&RANKS.indexOf('Arquitecto de redes de alta disponibilidad')<0)RANKS.push('Arquitecto de redes de alta disponibilidad');
 })();
+/* Preguntas de Extreme (EXOS y VOSS) para las certificaciones de las Zonas 1 a 10. */
+(function(){if(typeof EXAMS==='undefined')return;var P=function(z,t,a){EXAMS['x'+z].pool=EXAMS['x'+z].pool||[];a.forEach(function(q){q.topic=q.topic||t;EXAMS['x'+z].pool.push(q)})};
+P(1,'lab1',[
+ {q:'EXOS: ¿cómo creas la VLAN 10 con nombre VENTAS?',o:['create vlan VENTAS tag 10','vlan 10 name VENTAS','vlan create 10 name VENTAS','set vlans VENTAS vlan-id 10'],a:0},
+ {q:'EXOS: ¿cómo dejas el puerto 1 en VENTAS sin etiqueta?',o:['configure vlan VENTAS add ports 1 untagged','switchport access vlan 10','vlan members add 10 1/1','configure ports 1 vlan VENTAS access'],a:0},
+ {q:'EXOS no tiene modo de configuración. ¿Qué pasa al escribir un comando?',o:['Se aplica al momento y se guarda con save','Queda en espera hasta que escribes commit','Se pierde si no entras antes a configure','Se aplica solo después de reiniciar el switch'],a:0},
+ {q:'VOSS: ¿cómo guardas la configuración?',o:['save config','write memory','commit','save configuration'],a:0},
+ {q:'VOSS: ¿cómo creas la VLAN 10 VENTAS?',o:['vlan create 10 name VENTAS type port-mstprstp 0','create vlan VENTAS tag 10','vlan 10 name VENTAS','set vlans VENTAS vlan-id 10'],a:0}]);
+P(2,'i2-1',[
+ {q:'EXOS: ¿cómo le das la IP 192.168.10.2/24 a la VLAN VENTAS?',o:['configure vlan VENTAS ipaddress 192.168.10.2/24','ip address 192.168.10.2/24','interface vlan 10 ip 192.168.10.2','set interfaces irb unit 10 192.168.10.2/24'],a:0},
+ {q:'VOSS: dentro de interface vlan 10, ¿qué escribes para la IP de gestión?',o:['ip address 192.168.10.2 255.255.255.0','configure vlan 10 ipaddress 192.168.10.2','ip 192.168.10.2/24 vlan 10','set ip 192.168.10.2'],a:0},
+ {q:'EXOS: ¿qué comando muestra las IP de las VLAN?',o:['show vlan','show ip interface brief','show interfaces terse','show ip route'],a:0}]);
+P(3,'t3-1',[
+ {q:'EXOS: ¿cómo haces que el puerto 24 lleve VENTAS como trunk?',o:['configure vlan VENTAS add ports 24 tagged','switchport mode trunk','vlan trunk allowed 10','vlan members add 10 1/24 tagged'],a:0},
+ {q:'EXOS: en un trunk, ¿cuál es la VLAN nativa?',o:['La que tiene el puerto sin etiqueta (untagged)','La VLAN 1, siempre y sin excepción','La que pongas con native-vlan-id','La de número más bajo del trunk'],a:0,topic:'t3-2'},
+ {q:'VOSS: ¿qué hace encapsulation dot1q dentro del puerto?',o:['Lo vuelve trunk: las VLAN viajan etiquetadas','Le pone la VLAN 1 como nativa de fábrica','Apaga el puerto hasta guardar la configuración','Lo agrega a un MLT con LACP'],a:0},
+ {q:'VOSS: ¿cómo dejas sin etiqueta la VLAN nativa de un trunk?',o:['default-vlan-id + untag-port-default-vlan enable','switchport trunk native vlan','vlan trunk native','set native-vlan-id'],a:0,topic:'t3-2'},
+ {q:'EXOS: con auto-move en inform, agregas sin etiqueta un puerto que ya está untagged en otra VLAN. ¿Qué pasa?',o:['Se mueve a la nueva VLAN y el switch te avisa','Marca error y el puerto se queda donde estaba','Queda untagged en las dos VLAN a la vez','Se apaga el puerto hasta que lo arreglas'],a:0,topic:'t3-3'}]);
+P(4,'s4-1',[
+ {q:'EXOS: ¿cómo pones el dominio s0 en RSTP?',o:['configure stpd s0 mode dot1w','spanning-tree mode rapid-pvst','spanning-tree mode rstp','set protocols rstp'],a:0},
+ {q:'VOSS: cambiaste a RSTP con boot config flags spanning-tree-mode rstp. ¿Cuándo aplica?',o:['Al guardar y reiniciar el switch','De inmediato, sin hacer nada más','Al escribir commit','Al apagar y prender el puerto'],a:0,topic:'s4-2'},
+ {q:'EXOS: ¿qué hace la protección bpdu-restrict en un puerto de usuario?',o:['Lo apaga si recibe una BPDU, como BPDU guard','Lo vuelve root del dominio STP','Le baja el costo al puerto','Lo deja pasar a forwarding sin esperar'],a:0,topic:'s4-4'},
+ {q:'VOSS: ¿cómo activas BPDU guard en un puerto?',o:['spanning-tree bpduguard enable','spanning-tree bpdu-guard','configure stpd s0 ports bpdu-restrict','set protocols rstp bpdu-block'],a:0,topic:'s4-4'}]);
+P(5,'a5-1',[
+ {q:'EXOS: ¿cómo juntas los puertos 23 y 24 en un LAG con LACP?',o:['enable sharing 23 grouping 23-24 lacp','channel-group 1 mode active','lag 1 · lacp mode active','mlt 1 member 1/23-1/24'],a:0},
+ {q:'EXOS: en el LAG 23-24, ¿a qué puerto le pones las VLAN?',o:['Al maestro: el 23','Al 24, el último de la lista','A los dos por separado','A ninguno: el LAG las hereda solo'],a:0,topic:'a5-2'},
+ {q:'VOSS: ¿qué ves con show mlt?',o:['Los MLT con sus puertos y su estado','Las VLAN de cada puerto del switch','La tabla de vecinos LACP del core','El root bridge de cada VLAN'],a:0,topic:'a5-3'},
+ {q:'VOSS: para LACP, ¿qué deben compartir el MLT y sus puertos?',o:['La misma clave (lacp key)','El mismo nombre de VLAN','La misma IP de gestión','El mismo costo de STP'],a:0}]);
+P(6,'r6-1',[
+ {q:'EXOS: le pusiste IP a las VLAN pero no rutea entre ellas. ¿Qué falta?',o:['enable ipforwarding','ip routing','enable ospf','configure iproute add default'],a:0},
+ {q:'VOSS: ¿con qué comando ves la tabla de rutas?',o:['show ip route','show iproute','show route','show routing-table'],a:0,topic:'r6-3'},
+ {q:'EXOS: ¿cómo ves la tabla de rutas?',o:['show iproute','show ip route','show route','show routing-table'],a:0,topic:'r6-3'}]);
+P(7,'r7-1',[
+ {q:'EXOS: ¿cómo agregas una ruta por defecto hacia 10.0.0.1?',o:['configure iproute add default 10.0.0.1','ip route 0.0.0.0 0.0.0.0 10.0.0.1','set routing-options static route 0/0','ip route 0.0.0.0/0 10.0.0.1'],a:0},
+ {q:'EXOS: ¿cómo metes la VLAN ENLACE al área 0 de OSPF?',o:['configure ospf add vlan ENLACE area 0.0.0.0','network 10.0.0.0 0.0.0.3 area 0','ip ospf area 0.0.0.0','set protocols ospf area 0 interface'],a:0,topic:'r7-3'},
+ {q:'VOSS: dentro de interface vlan, ¿cómo activas OSPF?',o:['ip ospf area 0.0.0.0 + ip ospf enable','router ospf enable, nada más','network 10.0.0.0 area 0','configure ospf add vlan'],a:0,topic:'r7-3'},
+ {q:'EXOS: ¿qué hace la palabra passive al final de configure ospf add vlan?',o:['Anuncia la red pero no forma vecinos','Bloquea las rutas de esa VLAN','Hace a esa VLAN el área 0','Apaga OSPF en todo el switch'],a:0,topic:'r7-4'}]);
+P(8,'a8-1',[
+ {q:'EXOS: ¿cómo limitas el puerto 1 a 2 MAC en VENTAS?',o:['configure ports 1 vlan VENTAS limit-learning 2','switchport port-security maximum 2','port-access port-security client-limit 2','mac-security limit-learning 2'],a:0},
+ {q:'EXOS: ¿cómo marcas el uplink 24 como confiable para DHCP snooping?',o:['configure trusted-ports 24 trust-for dhcp-server','ip dhcp snooping trust','dhcpv4-snooping trust','set dhcp-security trusted'],a:0,topic:'a8-3'},
+ {q:'EXOS: una ACL dinámica no trae "deny" implícito al final. ¿Qué pasa con lo demás?',o:['Lo que no coincide con ninguna regla pasa','Se bloquea todo lo que no coincide','Se bloquea solo el tráfico de otras VLAN','Se manda a la CPU para revisarlo'],a:0,topic:'a8-4'},
+ {q:'VOSS: ¿y en una ACL (filter acl) qué hace el tráfico que no coincide?',o:['Pasa: la acción por omisión es permit','Se descarta siempre, como en Cisco','Se manda al servidor de syslog','Se queda en la VLAN 1'],a:0,topic:'a8-4'}]);
+P(9,'f9-2',[
+ {q:'EXOS: ¿cómo le das energía PoE al puerto 3 del AP?',o:['enable inline-power ports 3','power inline auto','power-over-ethernet','no poe poe-shutdown'],a:0},
+ {q:'VOSS: el AP no prende y show poe-port-status dice Disable. ¿Qué escribes en el puerto?',o:['no poe poe-shutdown','enable inline-power','power inline auto','poe enable'],a:0},
+ {q:'EXOS: después de dar de alta el RADIUS, ¿qué activas para 802.1X?',o:['enable netlogin dot1x y luego los puertos','aaa authentication dot1x default','eapol enable','dot1x system-auth-control'],a:0,topic:'f9-3'},
+ {q:'VOSS: ¿qué pones en el puerto del escritorio para pedir 802.1X?',o:['eapol status auto','dot1x pae authenticator','enable netlogin ports 1 dot1x','aaa port-access authenticator'],a:0,topic:'f9-3'}]);
+P(10,'p10-2',[
+ {q:'EXOS: ¿cómo dejas solo SSH para administrar?',o:['enable ssh2 y disable telnet','ip ssh version 2','transport input ssh','boot config flags sshd'],a:0},
+ {q:'VOSS: ¿cómo creas el usuario netadmin con todos los permisos?',o:['username add netadmin level rwa enable','create account admin netadmin','username netadmin privilege 15','user netadmin group administrators'],a:0},
+ {q:'EXOS: ¿cómo mandas los logs al syslog 192.168.50.11?',o:['configure syslog add 192.168.50.11 local0 + enable log target','logging host 192.168.50.11','syslog host 1 address 192.168.50.11','set system syslog host'],a:0,topic:'p10-3'},
+ {q:'VOSS: ¿qué falta tras ntp server 192.168.50.10 enable?',o:['Activar NTP con el comando ntp','Reiniciar el switch completo','Nada: ya sincroniza sola','Escribir commit'],a:0,topic:'p10-3'}]);
+})();

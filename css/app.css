@@ -1602,6 +1602,7 @@ body.noauth #hud{justify-content:flex-end!important}body.noauth #hud .chips{marg
 .lvend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
 .lvtabs{display:flex;gap:8px;margin-top:20px}.lvtabs button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:9px 18px;font:600 15px inherit;font-family:inherit;cursor:pointer}
 .lvtabs button[aria-selected=true]{background:linear-gradient(135deg,#4ade80,#2dd4bf);border-color:transparent;color:#05281a}
+.lvtabs{flex-wrap:wrap}@media(max-width:520px){.lvtabs{gap:5px}.lvtabs button{padding:7px 10px;font-size:13.5px}}
 .lterm{margin:0;background:#05090a;color:#b7f7c9;border:1px solid var(--line);border-radius:14px;padding:20px;min-height:11em;font:500 14.5px/1.7 "IBM Plex Mono",monospace;white-space:pre-wrap;word-break:break-word;box-shadow:0 24px 60px -30px rgba(0,0,0,.6)}
 .lterm .pr{color:#7dd3fc}.lterm .cm{color:#6b8f80}.lterm .cur{display:inline-block;width:.55em;height:1.1em;background:#4ade80;vertical-align:-2px;animation:pbblink2 1s steps(1) infinite}@keyframes pbblink2{50%{opacity:0}}
 .lzones{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:1px solid var(--line)}

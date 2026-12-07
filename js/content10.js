@@ -272,7 +272,7 @@ window.LABEXP9={q:'En los labs de Wi-Fi empresarial, ¿cómo dejaste en línea e
  model:'AP: PoE + troncal (gestión nativa, SSID etiquetados) + uplink. 802.1X: RADIUS (IP + clave) + global + puertos. Verificar: AP con IP, clientes en su VLAN, empresa sí, visitante no. Diagnóstico por tramos.'};
 
 var it=function(id,t,h){return{id:id,t:t,h:h}};
-LEVELS[9]={n:9,t:'Wi-Fi empresarial',d:'Radio y canales, SSID y VLAN, el puerto del AP con PoE, WPA2/WPA3 y 802.1X con RADIUS, diseño, diagnóstico y cuatro labs en Cisco, Aruba y Juniper.',items:[
+LEVELS[9]={n:9,t:'Wi-Fi empresarial',d:'Radio y canales, SSID y VLAN, el puerto del AP con PoE, WPA2/WPA3 y 802.1X con RADIUS, diseño, diagnóstico y cuatro labs en Cisco, Aruba, Juniper y Extreme.',items:[
  it('f9-1','Radio sin misterio: bandas, canales y señal','#leccion-w1'),it('f9-2','SSID, VLAN y el puerto del AP','#leccion-w2'),it('lab9','Lab: el AP nuevo no da Wi-Fi','#lab-9'),it('f9-3','Seguridad Wi-Fi: WPA2, WPA3 y 802.1X','#leccion-w3'),it('lab9b','Lab: 802.1X en los escritorios','#lab-9b'),it('f9-4','Diseño: cobertura, roaming y operación','#leccion-w4'),it('f9-5','Cuando el Wi-Fi falla','#leccion-w5'),it('tsh9','Troubleshooting: Wi-Fi y 802.1X del piso','#lab-t9'),it('lab9c','A ciegas: el piso completo','#lab-9c'),
  {id:'x9',t:'Certificación de la Zona 9',h:'#examen-9',exam:true}]};
 Object.assign(TID,{'f9-1':'L9-01','f9-2':'L9-02','lab9':'TK-9001','f9-3':'L9-03','lab9b':'TK-9002','f9-4':'L9-04','f9-5':'L9-05','tsh9':'TK-9050','lab9c':'TK-9003','x9':'CERT-9','sim9':'SIM-9'});

@@ -272,7 +272,7 @@ window.LABEXP7={q:'En los labs entre sedes, ¿cómo hiciste que la matriz y la s
  model:'Estáticas: matriz → LAN de la sucursal; sucursal → 0.0.0.0/0; next-hop = otro lado de la /30. OSPF: router-id, WAN área 0 activa, LAN área 0 pasiva. Verificar: vecino FULL, rutas S/O, pings ida y vuelta. Diagnóstico: vecino → WAN → área/passive/router-id → LAN anunciada → gateway.'};
 
 var it=function(id,t,h){return{id:id,t:t,h:h}};
-LEVELS[7]={n:7,t:'Ruteo entre sedes',d:'Tabla de ruteo, rutas estáticas y por defecto, OSPF en Cisco, Aruba y Juniper, diagnóstico de vecinos y cuatro labs con dos sedes.',items:[
+LEVELS[7]={n:7,t:'Ruteo entre sedes',d:'Tabla de ruteo, rutas estáticas y por defecto, OSPF en Cisco, Aruba, Juniper y Extreme, diagnóstico de vecinos y cuatro labs con dos sedes.',items:[
  it('r7-1','La tabla de ruteo entre sedes','#leccion-o1'),it('r7-2','Rutas estáticas y ruta por defecto','#leccion-o2'),it('lab7','Lab: dos sedes con rutas estáticas','#lab-7'),it('r7-3','OSPF: cómo se ponen de acuerdo','#leccion-o3'),it('r7-4','OSPF en Cisco, Aruba y Juniper','#leccion-o4'),it('lab7b','Lab: OSPF entre matriz y sucursal','#lab-7b'),it('r7-5','Cuando OSPF no levanta','#leccion-o5'),it('tsh7','Troubleshooting: la sucursal se quedó sola','#lab-t7'),it('lab7c','A ciegas: conecta la nueva sucursal','#lab-7c'),
  {id:'x7',t:'Certificación de la Zona 7',h:'#examen-7',exam:true}]};
 Object.assign(TID,{'r7-1':'L7-01','r7-2':'L7-02','lab7':'TK-7001','r7-3':'L7-03','r7-4':'L7-04','lab7b':'TK-7002','r7-5':'L7-05','tsh7':'TK-7050','lab7c':'TK-7003','x7':'CERT-7','sim7':'SIM-7'});

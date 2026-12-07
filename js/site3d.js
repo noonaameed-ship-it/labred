@@ -1,8 +1,8 @@
 /* PacketPath · Sitio 3D: cuarto de telecomunicaciones con racks, puertos y cables que el alumno conecta. */
 import * as THREE from './vendor/three.module.min.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs} from './site3d-cli.js?v=202612071652';
-import {initRPG} from './site3d-rpg.js?v=202612071652';
+import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs} from './site3d-cli.js?v=202612071656';
+import {initRPG} from './site3d-rpg.js?v=202612071656';
 
 const COL={utp:0x2f7bf2,fibra:0xf59e0b,consola:0x7dd3fc,stack:0x7c3aed,horiz:0x6b7280};
 const CABLE={utp:'UTP (cobre)',fibra:'Fibra',consola:'Consola',stack:'Stack'};
@@ -12,7 +12,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=(a,b)=>[a,b].sort().join('|');
 
 /* ---------- misiones ---------- */
-import {MIS,CASES,ticketPre,FULL1,FULL2,FULL4,preCfg,VMIS} from './site3d-mis.js?v=202612071652';
+import {MIS,CASES,ticketPre,FULL1,FULL2,FULL4,preCfg,VMIS} from './site3d-mis.js?v=202612071656';
 
 /* ---------- progreso ---------- */
 const prog={get(){try{if(window.PP3D)return window.PP3D.get();return JSON.parse(localStorage.getItem('pp3d')||'{}')}catch(e){return{}}},
