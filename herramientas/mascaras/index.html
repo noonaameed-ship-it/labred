@@ -18,8 +18,8 @@
 <link rel="apple-touch-icon" href="/img/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=202612062221">
-<link rel="stylesheet" href="/css/public.css?v=202612062221">
+<link rel="stylesheet" href="/css/app.css?v=202612062228">
+<link rel="stylesheet" href="/css/public.css?v=202612062228">
 <script>try{var t=localStorage.getItem('labred_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Tabla de máscaras y prefijos CIDR","description":"De /8 a /32: máscara decimal, wildcard, tamaño de bloque y hosts útiles. Con convertidor de máscara a prefijo.","applicationCategory":"EducationalApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":"es","url":"https://packetpath.com.mx/herramientas/mascaras/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Herramientas","item":"https://packetpath.com.mx/herramientas/"},{"@type":"ListItem","position":2,"name":"Tabla de máscaras y prefijos CIDR","item":"https://packetpath.com.mx/herramientas/mascaras/"}]}]}</script>
 </head>
@@ -32,7 +32,7 @@
 <p class="small">* Un /31 se usa en enlaces punto a punto entre routers: sus 2 direcciones son útiles (RFC 3021). Un /32 es una sola dirección, típico de loopbacks.</p>
 <section class="pubtext"><h2>Truco para recordarlos</h2><p>En el octeto que corta la máscara, los valores posibles son 128, 192, 224, 240, 248, 252, 254 y 255. El bloque es 256 menos ese número: 224 → bloque de 32, 240 → de 16, 252 → de 4.</p></section>
 <aside class="pubcard"><h2>¿Quieres dominarlo?</h2><p>En PacketPath lo practicas con retos de tiempo, labs en consola y certificaciones por zona. Gratis.</p><p class="pubbtns"><a class="btnl" href="/">Empezar gratis</a><a class="btn" href="/juegos/">Jugar el sprint de subredes</a></p></aside></div></main>
-<footer class="pubfoot"><div><b>PacketPath</b> · practica redes como si ya trabajaras en ello: fundamentos, VLAN, subredes, Spanning Tree, LAG y ruteo entre VLAN con labs de consola en Cisco, Aruba y Juniper. Gratis y en español.</div>
+<footer class="pubfoot"><div><b>PacketPath</b> · practica redes como si ya trabajaras en ello: fundamentos, VLAN, subredes, Spanning Tree, ruteo, seguridad del acceso y Wi-Fi empresarial con labs de consola en Cisco, Aruba y Juniper. Gratis y en español.</div>
 <nav aria-label="Más"><a href="/aprende/">Temario</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a href="/equipos/">Escuelas y empresas</a><a href="/#ayuda">Ayuda</a><a href="/#privacidad">Privacidad</a></nav><nav aria-label="Contacto y redes" class="psoc"><a href="https://www.instagram.com/packetpathacademy/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@packetpathacademy" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/packetpath/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:packetpathacademy@gmail.com">packetpathacademy@gmail.com</a></nav></footer>
 <script>const ip2n=s=>{const p=String(s).trim().split('.');if(p.length!==4||p.some(x=>!/^\d{1,3}$/.test(x)||+x>255))return null;return p.reduce((a,x)=>a*256+(+x),0)},n2ip=n=>[24,16,8,0].map(s=>Math.floor(n/2**s)%256).join('.'),mask=l=>l===0?0:(2**32-2**(32-l)),bin=n=>[24,16,8,0].map(s=>(Math.floor(n/2**s)%256).toString(2).padStart(8,'0')).join('.');
 const f=document.getElementById('f'),r=document.getElementById('r');

@@ -1691,3 +1691,5 @@ p.combo{margin:6px 0 0;width:max-content;max-width:100%}
 .lqbar.pop{animation:pop .35s}.lqdone{color:#f5a623;font-weight:800}
 .q .opts button{position:relative}
 @media (prefers-reduced-motion:reduce){.lqbar.pop{animation:none}}
+@media (max-width:640px){.lsec{padding-top:clamp(24px,4.5vh,40px)}}
+@media (min-width:900px){.hmfeat{grid-template-columns:repeat(3,1fr)}}

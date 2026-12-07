@@ -548,7 +548,7 @@ export function z9run(d,line,env,out){e9=env;const tk=toks(line),v=d.v;let a;con
 const Z10=d=>{const t=T(d);return t.z10||(t.z10={users:{},ntp:[],log:[]})};
 const Z10R=d=>d.z10||{users:{},ntp:[],log:[]};
 export function z10ops(d){const z=Z10R(d);const ssh=d.v==='cisco'?!!(z.domain&&z.rsa>=2048&&z.vty&&z.vty.tr==='ssh'&&z.vty.local):d.v==='aruba'?!!z.ssh:!!z.ssh&&!z.telnet;
- return{user:!!z.users.netadmin,ssh,ntp:z.ntp.includes('192.168.50.10'),log:z.log.includes('192.168.50.11')}}
+ return{user:!!z.users.netadmin,ssh,ntp:z.ntp.includes('192.168.50.10')&&(d.v!=='aruba'||!!z.ntpOn),log:z.log.includes('192.168.50.11')}}
 function z10show(d,w,out){const k=(...p)=>p.every((x,i)=>w[i]&&x.startsWith(w[i]))&&w.length===p.length,z=Z10R(d),v=d.v;
  if((v==='cisco'&&k('ip','ssh'))||(v==='aruba'&&k('ssh','server'))){d.ran.ssh=1;const o=z10ops(d);out.push(o.ssh||(v==='cisco'&&z.rsa)?(v==='cisco'?'SSH Enabled - version '+(z.sshv===2?'2.0':'1.99'):'SSH server configuration on VRF default : SSH Version 2.0, TCP Port 22'):(v==='cisco'?'SSH Disabled - version 1.99':'SSH server is not enabled on VRF default.'));return 1}
  if((v!=='aruba'&&k('ntp','associations'))||(v==='aruba'&&k('ntp','servers'))){d.ran.ntp=1;if(!z.ntp.length){out.push(U('[tutor] No hay ningún servidor NTP configurado.'));return 1}out.push('     remote           refid      st t when poll reach','==========================================================',...z.ntp.map(ip=>(ip==='192.168.50.10'?'*':' ')+ip.padEnd(16)+(ip==='192.168.50.10'?' .GPS.            1 u   33   64  377':' .INIT.          16 u    -   64    0')));return 1}
@@ -556,7 +556,7 @@ function z10show(d,w,out){const k=(...p)=>p.every((x,i)=>w[i]&&x.startsWith(w[i]
 export function z10cfgLines(d,c){const z=c?(c.z10||Z10R({})):Z10R(d),v=d.v,r=[];
  if(v==='juniper'){for(const u of Object.keys(z.users))r.push('set system login user '+u+' class super-user authentication encrypted-password "$6$pp$…"');if(z.ssh)r.push('set system services ssh');if(z.telnet)r.push('set system services telnet');z.ntp.forEach(ip=>r.push('set system ntp server '+ip));z.log.forEach(ip=>r.push('set system syslog host '+ip+' any any'));return r}
  if(v==='cisco'){if(z.domain)r.push('ip domain name '+z.domain);if(z.sshv===2)r.push('ip ssh version 2');for(const u of Object.keys(z.users))r.push('username '+u+' privilege 15 secret 9 $9$pp$…');z.ntp.forEach(ip=>r.push('ntp server '+ip));z.log.forEach(ip=>r.push('logging host '+ip));if(z.vty)r.push('line vty 0 4',z.vty.local?' login local':' login',' transport input '+(z.vty.tr==='all'?'telnet ssh':z.vty.tr));return r}
- if(z.ssh)r.push('ssh server vrf default');for(const u of Object.keys(z.users))r.push('user '+u+' group administrators password ciphertext AQBapZ…');z.ntp.forEach(ip=>r.push('ntp server '+ip));z.log.forEach(ip=>r.push('logging '+ip));return r}
+ if(z.ssh)r.push('ssh server vrf default');for(const u of Object.keys(z.users))r.push('user '+u+' group administrators password ciphertext AQBapZ…');z.ntp.forEach(ip=>r.push('ntp server '+ip));if(z.ntpOn)r.push('ntp enable');z.log.forEach(ip=>r.push('logging '+ip));return r}
 export function z10run(d,line,env,out){const tk=toks(line),v=d.v;let a;const lw=tk.map(x=>x.toLowerCase());
  {let w=null;if(v!=='juniper'&&(a=mt(tk,'show **'))&&(d.mode==='priv'||d.mode==='exec'||v==='aruba'))w=a[1];else if(v!=='juniper'&&(a=mt(tk,'do show **')))w=a[2];else if(v==='juniper'&&d.mode==='op'&&(a=mt(tk,'show **')))w=a[1];else if(v==='juniper'&&(a=mt(tk,'run show **')))w=a[2];
   if(w!=null)return z10show(d,w.toLowerCase().split(/\s+/),out)}
@@ -583,5 +583,7 @@ export function z10run(d,line,env,out){const tk=toks(line),v=d.v;let a;const lw=
  if(mt(tk,'ssh server vrf default')){z().ssh=true;return ok()}
  if(a=mt(tk,'user * group administrators password plaintext *')){z().users[a[1]]=true;return ok()}
  if((a=mt(tk,'ntp server *'))||(a=mt(tk,'ntp server * iburst'))){if(!ipok(a[2])){out.push(E('Invalid input: '+a[2]));return 1}add(z().ntp,a[2]);return ok()}
+ if(mt(tk,'ntp enable')){z().ntpOn=true;return ok()}
+ if(mt(tk,'no ntp enable')){z().ntpOn=false;return ok()}
  if(a=mt(tk,'logging *')){if(!ipok(a[1]))return 0;add(z().log,a[1]);return ok()}
  return 0}
