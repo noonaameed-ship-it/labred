@@ -22,7 +22,7 @@ function starsFor(id){const r=st.done[id];if(!r||!isPassed(id))return 0;if(windo
 const sig=(n,big)=>`<span class="sig${big?' big':''}" role="img" aria-label="Señal ${n} de 3">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 const starRow=(n,cls='stars')=>`<span class="${cls}" aria-label="${n} de 3 estrellas">${[0,1,2].map(i=>ico('star',i<n?'on':'')).join('')}</span>`;
 let AC=null;
-function sfx(k){if(st.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const seq={xp:[[660,.06],[880,.09]],win:[[523,.1],[659,.1],[784,.1],[1047,.25]],bad:[[220,.12],[170,.2]],ok:[[740,.07],[1040,.11]],badge:[[784,.09],[988,.09],[1175,.09],[1568,.22]]}[k];let t=AC.currentTime;for(const[f,d]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9}}catch(e){}}
+function sfx(k){if(st.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const seq={xp:[[660,.06],[880,.09]],win:[[523,.1],[659,.1],[784,.1],[1047,.25]],bad:[[220,.12],[170,.2]],ok:[[740,.07],[1040,.11]],combo:[[880,.05],[1175,.05],[1568,.1]],badge:[[784,.09],[988,.09],[1175,.09],[1568,.22]]}[k];let t=AC.currentTime;for(const[f,d]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9}}catch(e){}}
 function confetti(){if(RM)return;const c=document.createElement('canvas');c.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:13';document.body.appendChild(c);const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');if(!x){c.remove();return}const cols=['#e0a100','#0e9450','#1f63d6','#33d17f','#5c9bff'];
  const P=Array.from({length:140},()=>({x:W/2,y:H*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[Math.random()*5|0],a:Math.random()*6}));let t0=performance.now();
  const f=now=>{const k=now-t0;x.clearRect(0,0,W,H);for(const p of P){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}k<2200?requestAnimationFrame(f):c.remove()};requestAnimationFrame(f)}
@@ -639,13 +639,94 @@ function renderJefes(){const v=$('#v-jefes'),z=cOn()?2:(st.unlocked||0);st.boss=
  v.innerHTML=`<header class="band hero"><div class="in"><p class="crumb"><a href="#arena">Arena</a> / jefes</p><h1>Jefes de zona</h1><p>Un incidente grande por zona que mezcla todo lo que viste. Tienes 3 vidas. Son opcionales: no bloquean nada, pero dan insignia y 30 XP la primera vez.</p></div></header>
  <div class="lecw arena">${BOSS.map(b=>{const miss=LES_ORD().filter(L=>L.lv===b.z&&!lesKnown(L)),ok=b.z<=z&&!miss.length;return`<div class="card ar ${ok?'':'lockd'}"><span class="tid">${ico('flame')} Zona ${b.z}</span><b>${esc(b.n)}</b><span class="small">${b.z>z?'Se abre con la Zona '+b.z:miss.length?`Se abre cuando cierres los tickets de la Zona ${b.z}: te ${miss.length>1?'faltan':'falta'} ${miss.map(L=>TID[L.id]||L.id).join(', ')}`:st.boss[b.z]?'Vencido · puedes volver a jugarlo':esc(b.intro)}</span>${ok?`<button class="btnl" data-b="${b.z}" style="margin-top:auto">${st.boss[b.z]?'Revancha':'Enfrentar'}</button>`:''}</div>`}).join('')}</div>`;
  v.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>fightBoss(BOSS[+x.dataset.b]))}
-function fightBoss(B){const v=$('#v-jefes');let hp=B.hp,lives=3,k=0;const qs=B.qs.map(q=>{const o=gshuf(q[1].map((t,j)=>({t,j})));return{q:q[0],o:o.map(x=>x.t),a:o.findIndex(x=>x.j===q[2])}});
- const draw=msg=>{v.querySelector('.lecw').outerHTML='<div class="lecw"></div>';const L=v.querySelector('.lecw');
-  if(hp<=0||lives<=0||k>=qs.length){const win=hp<=0;if(win&&!st.boss[B.z]){st.boss[B.z]=today();st.bossPts=(st.bossPts||0)+30;floatXP(30)}save();sfx(win?'win':'bad');
-   L.innerHTML=`<div class="res"><div class="log">%BOSS-5-${win?'DEFEATED':'ESCAPED'}: ${esc(B.n)}</div><h3>${win?'¡Lo venciste!':'El jefe escapó'}</h3><p>${win?'La red de NetCorp vuelve a la normalidad.':'Repasa los tickets de la zona y vuelve a intentarlo.'}</p><button class="btnl" id="bb">Volver a los jefes</button></div>`;$('#bb').onclick=renderJefes;return}
-  const q=qs[k];L.innerHTML=`<div class="boss"><div class="bossbar"><b>${esc(B.n)}</b><span class="bhp"><i style="width:${100*hp/B.hp}%"></i></span><span>${'❤'.repeat(lives)}${'♡'.repeat(3-lives)}</span></div>${k===0?`<p class="story" style="display:block">${esc(B.intro)}</p>`:''}
-   <div class="q"><p class="sq">${esc(q.q)}</p><div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="why">${msg||''}</div></div></div>`;
-  L.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const g=+b.dataset.j===q.a;if(g){hp--;sfx('ok')}else{lives--;sfx('bad')}k++;draw(g?'<strong style="color:var(--ok)">¡Golpe certero!</strong>':`<strong style="color:var(--bad)">Te pegó.</strong> Era: ${esc(q.o[q.a])}`)})};
+BOSS.push(
+ {z:3,n:'El trunk que no hablaba',intro:'Se instaló un switch nuevo y ahora el tráfico de una VLAN aparece en otra. Los logs del CORE se llenan de advertencias. Encuentra al culpable.',hp:6,qs:[
+  ['En el log ves "native VLAN mismatch" en el trunk. ¿Qué significa?',['Cada extremo tiene una VLAN nativa distinta','El cable está dañado','Falta una IP'],0],
+  ['¿Qué pasa con un frame sin etiqueta que llega por un trunk?',['Se mete en la VLAN nativa','Se descarta siempre','Se manda al router'],0],
+  ['Buena práctica para la VLAN nativa',['Una VLAN sin uso, por ejemplo 999','La VLAN 1','La VLAN de usuarios'],0],
+  ['¿Cuántos bytes agrega la etiqueta 802.1Q?',['4','8','64'],0],
+  ['La VLAN 30 existe en el CORE pero no pasa al acceso. El trunk la permite. ¿Qué falta?',['Crear la VLAN 30 en el switch de acceso','Reiniciar el CORE','Cambiar el cable'],0],
+  ['Juniper: el trunk manda sin etiqueta la VLAN 999. ¿Qué configuraste?',['native-vlan-id 999','vlan trunk native 999','switchport trunk native vlan 999'],0],
+  ['Aruba: dejar la 999 como nativa del trunk',['vlan trunk native 999','native-vlan-id 999','switchport trunk native vlan 999'],0]]},
+ {z:4,n:'La tormenta de broadcast',intro:'Alguien conectó un cable "de sobra" entre dos tomas de pared. Las luces del switch parpadean como locas y nada funciona.',hp:6,qs:[
+  ['Dos switches unidos por dos cables y sin STP. ¿Qué pasa?',['Una tormenta de broadcast','Doble velocidad','Nada'],0],
+  ['¿Quién gana la elección de root bridge?',['El de menor bridge ID (prioridad + MAC)','El más nuevo','El de más puertos'],0],
+  ['Prioridad STP por defecto',['32768','0','4096'],0],
+  ['¿Dónde va PortFast?',['En puertos de acceso a PCs','En los trunks entre switches','En todos'],0],
+  ['Un puerto con BPDU Guard recibe una BPDU. ¿Qué hace?',['Se apaga (err-disabled)','La ignora','Se vuelve root'],0],
+  ['Ventaja principal de RSTP sobre STP clásico',['Converge en segundos, no en ~50 s','Usa menos cables','No necesita root'],0],
+  ['Para que el CORE sea siempre root, le pones…',['Una prioridad más baja que la de los demás','Más VLAN','PortFast'],0]]},
+ {z:5,n:'El enlace a medias',intro:'Se agregó un segundo cable entre ACC1 y el CORE para "tener el doble", pero uno de los dos no hace nada y STP lo bloquea.',hp:6,qs:[
+  ['¿Qué estándar negocia la agregación de enlaces?',['LACP (802.3ad / 802.1AX)','STP','DHCP'],0],
+  ['Ambos extremos en LACP passive. ¿Se forma el canal?',['No: al menos uno debe estar en active','Sí, siempre','Solo en Juniper'],0],
+  ['Cisco: meter el puerto al canal 1 con LACP',['channel-group 1 mode active','channel-group 1 mode on','lacp 1'],0],
+  ['Los miembros de un LAG deben coincidir en…',['Velocidad, dúplex y VLAN','Color del cable','Número de serie'],0],
+  ['Un solo flujo (una descarga), ¿puede usar los dos enlaces a la vez?',['No: un flujo va por un solo miembro (hash)','Sí, se divide','Solo con UDP'],0],
+  ['Juniper: antes de crear ae0 necesitas…',['chassis aggregated-devices ethernet device-count','ip routing','spanning-tree portfast'],0],
+  ['Con el LAG formado, STP ve los dos cables como…',['Un solo enlace lógico','Dos enlaces y bloquea uno','Un loop'],0]]},
+ {z:6,n:'El router perdido',intro:'Las VLAN funcionan perfecto por dentro, pero VENTAS no ve a RRHH y nadie sale a internet. El switch L3 "debería rutear".',hp:6,qs:[
+  ['¿Qué hace falta para que dos VLAN se comuniquen?',['Un router o switch capa 3 con un gateway en cada VLAN','Un trunk más','Más ancho de banda'],0],
+  ['Cisco: hay SVIs con IP pero no rutea entre ellas',['Falta ip routing','Falta un trunk','Falta STP'],0],
+  ['La SVI de la VLAN 20 aparece down/down. ¿Causa típica?',['No hay ningún puerto activo en la VLAN 20','Falta DNS','El cable de consola'],0],
+  ['Las PCs están en otra VLAN que el servidor DHCP. ¿Qué configuras en su SVI?',['ip helper-address','ip nat inside','spanning-tree'],0],
+  ['Router-on-a-stick: cada subinterfaz necesita…',['encapsulation dot1Q <vlan> y su IP','Un cable distinto','Un LAG'],0],
+  ['Una PC tiene IP bien pero gateway en otra red. Resultado',['Ve su VLAN, pero no sale de ella','Todo funciona','No ve nada'],0],
+  ['Juniper: la VLAN se liga a su gateway con…',['l3-interface irb.<unidad>','ip routing','interface vlan'],0]]},
+ {z:7,n:'La sucursal aislada',intro:'Se abrió la sucursal y la fibra ya está. La matriz no llega a la sucursal, y la sucursal "a veces" sí llega a la matriz.',hp:6,qs:[
+  ['Pusiste en la matriz la ruta a la sucursal y el ping falla. ¿Qué falta?',['La ruta de regreso en la sucursal','Otra VLAN','Un AP'],0],
+  ['Cisco: ruta a 192.168.210.0/24 por 10.1.0.2',['ip route 192.168.210.0 255.255.255.0 10.1.0.2','ip route 10.1.0.2 192.168.210.0','router static 192.168.210.0'],0],
+  ['Hay dos rutas: 192.168.0.0/16 y 192.168.210.0/24. ¿Cuál usa para 192.168.210.5?',['La /24: gana la más específica','La /16','Las dos'],0],
+  ['Dos routers OSPF no se hacen vecinos. ¿Qué revisas?',['Misma área, misma subred y mismos hello/dead','El color del cable','El DNS'],0],
+  ['Distancia administrativa en Cisco: estática contra OSPF',['1 contra 110','110 contra 1','Iguales'],0],
+  ['Máscara típica para un enlace punto a punto',['/30','/24','/16'],0],
+  ['Juniper: ver los vecinos OSPF',['show ospf neighbor','show ip ospf neighbor','show neighbors'],0]]},
+ {z:8,n:'El intruso del piso',intro:'Lunes: un puerto apagado, PCs con IP rara y un visitante que ve las computadoras de ventas. Alguien anduvo conectando cosas.',hp:6,qs:[
+  ['Una PC sin enlace justo después de activar port security (Cisco)',['El puerto está err-disabled por una violación','El DHCP','La ACL'],0],
+  ['Recuperar ese puerto en Cisco',['shutdown y luego no shutdown','Solo no shutdown','Reiniciar la PC'],0],
+  ['Las PCs tienen 192.168.0.x y la red es 192.168.10.0/24',['Un DHCP falso: DHCP snooping','Port security','STP'],0],
+  ['Activaste DHCP snooping y todos quedaron en 169.254',['Falta marcar el uplink como confiable','El DHCP falso sigue','Falta ACL'],0],
+  ['Una ACL solo con un deny, ¿qué hace con lo demás?',['Lo bloquea: deny implícito','Lo deja pasar','Lo registra'],0],
+  ['Dónde conviene la ACL extendida',['Cerca del origen','Cerca del destino','En la VLAN 1'],0],
+  ['Aruba: aplicar la ACL a lo que entra ruteado por la VLAN 30',['apply access-list ip NOMBRE routed-in','ip access-group NOMBRE in','filter input'],0]]},
+ {z:9,n:'El Wi-Fi fantasma',intro:'Instalaron AP nuevos. En un piso no aparece ninguna red, en otro "conecta sin internet" y en recepción el cable con 802.1X no deja pasar a nadie.',hp:6,qs:[
+  ['Nadie ve el SSID y el AP no tiene ninguna luz',['El puerto no le da PoE','El canal','El RADIUS'],0],
+  ['El AP enciende pero no toma IP de gestión',['Su VLAN de gestión no le llega como nativa','Falta PoE','Falta un SSID'],0],
+  ['CORP funciona; INVITADOS conecta con 169.254',['La VLAN de invitados no pasa por el puerto del AP o el uplink','El AP está malo','El canal'],0],
+  ['Tres AP en el canal 6 de 2.4 GHz',['Repartir 1, 6 y 11 y bajar potencia','Subir la potencia','Agregar otro en el 6'],0],
+  ['802.1X: el switch muestra "bad authenticator" del RADIUS',['La clave compartida no coincide','El usuario no existe','Falta PoE'],0],
+  ['En 802.1X, ¿quién decide si entras?',['El RADIUS','El switch','El cliente'],0],
+  ['Una impresora no sabe hacer 802.1X',['MAB (por MAC)','Quitar 802.1X del piso','WEP'],0]]},
+ {z:10,n:'La entrega del viernes',intro:'Viernes 17:00: hay que entregar el piso nuevo hoy. El cliente está en la sala, la auditoría revisa el switch y el plan de cambio cabe en una servilleta.',hp:6,qs:[
+  ['Lo primero antes de tocar la configuración',['Respaldarla','Activar 802.1X','Reiniciar'],0],
+  ['Orden de implementación',['Físico, capa 2, capa 3, servicios, seguridad, gestión','Seguridad primero','Al azar'],0],
+  ['Cisco: agregar la VLAN 40 a un trunk con 10,20,30',['switchport trunk allowed vlan add 40','switchport trunk allowed vlan 40','vlan 40'],0],
+  ['Auditoría: el switch acepta Telnet',['Dejar solo SSH','Cambiar el puerto de Telnet','Está bien'],0],
+  ['Los logs de dos switches no coinciden en hora',['NTP','SSH','PoE'],0],
+  ['En la matriz de pruebas, un visitante sin credenciales…',['Debe quedarse sin red','Debe navegar','No se prueba'],0],
+  ['Junos, cambio riesgoso a distancia',['commit confirmed','commit','rollback 0'],0],
+  ['Una prueba falla al entregar',['Se documenta como pendiente con fecha y se corrige','Se oculta','Se quita la seguridad'],0]]});
+window.__pp=Object.assign(window.__pp||{},{boss:z=>{location.hash='jefes';setTimeout(()=>fightBoss(BOSS.find(b=>b.z===z)),1200)}});
+function fightBoss(B){const v=$('#v-jefes');const MAXL=3,TQ=20;let hp=B.hp,lives=MAXL,k=0,combo=0,timer=null,t0=0;
+ const qs=gshuf(B.qs).map(q=>{const o=gshuf(q[1].map((t,j)=>({t,j})));return{q:q[0],o:o.map(x=>x.t),a:o.findIndex(x=>x.j===q[2])}});
+ const AV=['⚡','👻','🌪️','🔌','🌀','⛓️','🧭','🛰️','🕵️','📡','🏗️'][B.z]||'👾';
+ const stop=()=>{if(timer){clearInterval(timer);timer=null}};
+ const fx=(sel,c)=>{const e=v.querySelector(sel);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
+ const draw=msg=>{stop();const L0=v.querySelector('.lecw');if(!L0)return;L0.outerHTML='<div class="lecw"></div>';const L=v.querySelector('.lecw');
+  if(hp<=0||lives<=0||k>=qs.length){const win=hp<=0,first=win&&!st.boss[B.z];if(first){st.boss[B.z]=today();st.bossPts=(st.bossPts||0)+30;floatXP(30)}if(win){st.bossLives=st.bossLives||{};st.bossLives[B.z]=Math.max(st.bossLives[B.z]||0,lives)}save();sfx(win?'win':'bad');
+   L.innerHTML=`<div class="res bossend ${win?'won':'lost'}"><div class="bossav big">${win?'💥':AV}</div><div class="log">%BOSS-5-${win?'DEFEATED':'ESCAPED'}: ${esc(B.n)}</div><h3>${win?'¡Lo venciste!':'El jefe escapó'}</h3>${win?`<div class="stars">${[0,1,2].map(i=>`<span class="${i<lives?'on':''}" style="animation-delay:${.15*i+.1}s">★</span>`).join('')}</div><p>${lives===MAXL?'Sin un rasguño. Eres el ingeniero que todos quieren en guardia.':'La red vuelve a la normalidad.'}${first?' +30 XP e insignia.':''}</p>`:'<p>Repasa los tickets de la zona y vuelve a intentarlo: las preguntas cambian de orden.</p>'}<button class="btnl" id="br">${win?'Otra vez':'Revancha'}</button> <button class="btn" id="bb">Volver a los jefes</button></div>`;$('#bb').onclick=renderJefes;$('#br').onclick=()=>{renderJefes();fightBoss(B)};return}
+  const q=qs[k],rage=hp<=B.hp/2,tq=rage?13:TQ;
+  L.innerHTML=`<div class="boss${rage?' rage':''}"><div class="bossbar"><span class="bossav" id="bav">${AV}</span><div class="bmid"><b>${esc(B.n)}${rage?' <span class="ragel">¡FURIOSO!</span>':''}</b><span class="bhp"><i style="width:${100*hp/B.hp}%"></i></span></div><span class="lives" id="blv">${'❤'.repeat(lives)}${'♡'.repeat(MAXL-lives)}</span></div>
+   ${k===0?`<p class="story" style="display:block">${esc(B.intro)}</p>`:''}<div class="gtimer"><i id="bt"></i></div>${combo>1?`<p class="combo on">Combo ×${combo}: el siguiente acierto es golpe crítico</p>`:''}
+   <div class="q"><p class="sq">${esc(q.q)}</p><div class="opts">${q.o.map((o,j)=>`<button data-j="${j}"><kbd>${j+1}</kbd>${esc(o)}</button>`).join('')}</div><div class="why">${msg||''}</div></div></div>`;
+  if(msg&&/certero|Crítico/.test(msg))fx('#bav','hit');else if(msg)fx('.bossbar','shake');
+  t0=Date.now();const bar=L.querySelector('#bt');let d=false;
+  const ans=j=>{if(d)return;d=true;stop();const g=j===q.a;let m;
+   if(g){combo++;const dmg=combo>2?2:1;hp-=dmg;sfx(dmg>1?'combo':'ok');m=dmg>1?'<strong style="color:var(--ok)">¡Crítico! −2 de vida al jefe.</strong>':'<strong style="color:var(--ok)">¡Golpe certero!</strong>'}
+   else{combo=0;lives--;sfx('bad');m=j<0?`<strong style="color:var(--bad)">Se acabó el tiempo.</strong> Era: ${esc(q.o[q.a])}`:`<strong style="color:var(--bad)">Te pegó.</strong> Era: ${esc(q.o[q.a])}`}
+   k++;draw(m)};
+  timer=setInterval(()=>{if(!L.isConnected)return stop();const f=Math.max(0,1-(Date.now()-t0)/1000/tq);bar.style.width=(100*f)+'%';bar.classList.toggle('low',f<.3);if(f<=0)ans(-1)},100);
+  L.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>ans(+b.dataset.j));
+  v.onkeydown=e=>{const n=+e.key;if(!d&&n>=1&&n<=q.o.length){e.preventDefault();ans(n-1)}};v.tabIndex=-1;v.focus({preventScroll:true})};
  draw()}
 /* --- Reto de equipo semanal (usa la tabla ranking) --- */
 let TEAM=null;
@@ -1577,9 +1658,12 @@ function showLesson(key){
  const pass=()=>{const ok=isPassed(L.id);side();$('#lpass').innerHTML=ok?`<div class="closed"><div class="log">%LINK-3-UPDOWN: Interface ${TID[L.id]}, changed state to up</div><div class="in">${sig(starsFor(L.id),true)}<div><h3>Capítulo completado</h3><p>${r.approved?'Tu instructor aprobó tu explicación.':'Tu explicación está con tu instructor. Si te la regresa, este capítulo se reabre.'}</p><a class="btnl" href="${nextH}">${nextT} →</a></div></div></div>`:'';const g=$('#lgate');if(g&&ok)g.innerHTML='';$('#lnext').classList.toggle('lockd',!ok)};
  const qord=(qi,n)=>{let h=0;for(const c of L.id+':'+qi)h=(h*31+c.charCodeAt(0))>>>0;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const k=h%(i+1);[a[i],a[k]]=[a[k],a[i]]}return a};
  $('#lquiz').innerHTML=L.quiz.map((q,qi)=>`<div class="q" data-q="${qi}"><span class="qn">Pregunta ${qi+1} de ${L.quiz.length}</span><p>${esc(q.q)}</p><div class="opts">${qord(qi,q.o.length).map(j=>`<button data-j="${j}">${esc(q.o[j])}</button>`).join('')}</div><div class="why"></div></div>`).join('');
+ {const lq=$('#lquiz');lq.previousElementSibling&&lq.previousElementSibling.classList.contains('lqbar')&&lq.previousElementSibling.remove();lq.insertAdjacentHTML('beforebegin','<div class="lqbar" id="lqbar"></div>')}
+ let lqStreak=0;const qbar=(pop)=>{const n=L.quiz.length,c=L.quiz.filter((_,k)=>r.qok&&r.qok[k]).length,e=$('#lqbar');if(!e)return;e.innerHTML=`<span class="lqt">Quiz</span><span class="lqp"><i style="width:${100*c/n}%"></i></span><b>${c}/${n}</b>${lqStreak>1?`<span class="combo on">racha ${lqStreak} 🔥</span>`:''}${c===n?'<span class="lqdone">¡Completo! ★</span>':''}`;if(pop)e.classList.remove('pop'),void e.offsetWidth,e.classList.add('pop')};qbar();
+ const nextQ=qi=>{const n=L.quiz.length;for(let k=1;k<=n;k++){const t=(qi+k)%n;if(!(r.qok&&r.qok[t]))return $(`#lquiz [data-q="${t}"]`)}return null};
  L.quiz.forEach((q,qi)=>{const box=$(`#lquiz [data-q="${qi}"]`);const show=j=>{box.querySelectorAll('button').forEach(b=>{const k=+b.dataset.j;b.classList.toggle('right',k===q.a&&j===q.a);b.classList.toggle('wrong',k===j&&j!==q.a)});box.querySelector('.why').innerHTML=(j===q.a?'<strong style="color:var(--ok)">Correcto.</strong> ':'<strong style="color:var(--bad)">No exactamente.</strong> Intenta otra vez. ')+(j===q.a?esc(q.why):'')};
   if(r.qok&&r.qok[qi])show(q.a);
-  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;if(r.quiz[qi]===undefined){r.quiz[qi]=j===q.a?'ok':'bad';if(j===q.a){r.quizPts=(r.quizPts||0)+10}else addMiss(L.id,qi)}if(j===q.a){r.qok=r.qok||{};r.qok[qi]=true;sfx('ok')}else{sfx('bad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400)}checkLevels();save();show(j);pass()})});
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;if(r.quiz[qi]===undefined){r.quiz[qi]=j===q.a?'ok':'bad';if(j===q.a){r.quizPts=(r.quizPts||0)+10}else addMiss(L.id,qi)}const first=r.quiz[qi]==='ok'&&!(r.qok&&r.qok[qi]);if(j===q.a){r.qok=r.qok||{};const was=r.qok[qi];r.qok[qi]=true;if(!was){lqStreak=first?lqStreak+1:0;sfx(lqStreak>2?'combo':'ok');if(first){const f=document.createElement('span');f.className='fgfloat';f.textContent='+10 XP'+(lqStreak>1?' · racha '+lqStreak:'');b.appendChild(f)}const nx=nextQ(qi);if(nx&&matchMedia('(max-width:900px)').matches)setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'center'}),900)}else sfx('ok')}else{lqStreak=0;sfx('bad');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400)}checkLevels();save();show(j);qbar(j===q.a);pass()})});
  mountExplain($('#lexp'),L.id,L.exp,pass);pass();
  $('#lnext').addEventListener('click',e=>{if(isPassed(L.id)||cOn())return;e.preventDefault();const q=L.quiz.filter((_,k)=>!(r.qok&&r.qok[k])).length;
   $('#lgate').innerHTML=`<div class="res" style="border-color:var(--bad)"><h3 style="margin:0 0 6px">Todavía no has aprendido este ticket</h3><p>Aquí no se avanza por avanzar: lo que no entiendas ahora te va a costar en los labs. Te falta:</p><ul>${q?`<li>Responder bien ${q===1?'la pregunta pendiente':'las '+q+' preguntas pendientes'} del quiz.</li>`:''}${sentOf(r)&&!r.redo?'':r.redo?'<li>Corregir tu explicación y reenviarla: tu instructor la reabrió.</li>':'<li>Enviar tu explicación con tus palabras (mínimo ${MINW} palabras).</li>'}</ul><p>Si te atoraste, prueba otra forma de aprenderlo:</p><ul><li>${esc(ALT[L.id].analog)}</li><li>${esc(ALT[L.id].fig)}</li></ul><button class="btn" id="gexp">Ir a mi explicación</button></div>`;
@@ -2437,15 +2521,32 @@ function gameComando(){const box=gameShell('comando','Arma el comando','Te damos
   upd()};
  draw()}
 
-/* --- Juegos de lección genéricos (datos en content4.js: FIGDATA) --- */
-function figGame(el,D,L){if(!D){el.innerHTML='';return}const key='fig_'+L.fig,N=Math.min(8,D.items.length);let R,k,ok;
- const start=()=>{R=gshuf(D.items).slice(0,N);k=0;ok=0;draw()};
- const end=()=>{const win=ok>=N-2;el.innerHTML=`<div class="game"><div class="ghead"><b>Minijuego · ${esc(D.title)}</b></div><p><strong>${ok} de ${N}</strong> correctas.</p><p>${win?'¡Bien! Ya lo dominas.':'Repasa la lección y vuelve a intentarlo: las preguntas cambian de orden.'}</p><button class="btn" id="fgre">Jugar otra vez</button></div>`;if(win)miniWin(key,L.id,'Minijuego superado');el.querySelector('#fgre').onclick=start};
- const draw=msg=>{if(k>=N)return end();const it=R[k];let q,opts,a,why;
-  if(D.type==='sort'){q=it[0];opts=D.buckets.map((b,i)=>({t:b,i}));a=it[1];why=it[2]}else{q=it.q;const o=gshuf(it.o.map((t,i)=>({t,i})));opts=o;a=it.a;why=it.why}
-  el.innerHTML=`<div class="game"><div class="ghead"><b>Minijuego · ${esc(D.title)}</b><span class="small">${k+1} de ${N} · ${ok} correctas</span></div><p class="sq${D.type==='pick'&&D.mono?' mono':''}">${esc(q)}</p><div class="opts${D.type==='sort'?' row':''}">${opts.map(x=>`<button data-i="${x.i}"${D.mono&&D.type==='pick'?' class="mono"':''}>${esc(x.t)}</button>`).join('')}</div><div class="why" id="fgw"></div></div>`;
-  let d=false;el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(d)return;d=true;const g=+b.dataset.i===a;if(g){ok++;sfx('ok')}else sfx('bad');b.classList.add(g?'right':'wrong');el.querySelector(`[data-i="${a}"]`).classList.add('right');el.querySelectorAll('[data-i]').forEach(x=>x.disabled=true);
-   el.querySelector('#fgw').innerHTML=`${g?'<strong style="color:var(--ok)">Correcto.</strong>':`<strong style="color:var(--bad)">No.</strong> Era: <b>${esc(D.type==='sort'?D.buckets[a]:it.o[a])}</b>.`} ${esc(why||'')} <button class="btnl" id="fgn">${k+1<N?'Siguiente':'Ver resultado'}</button>`;el.querySelector('#fgn').onclick=()=>{k++;draw()}})};
+/* --- Juegos de lección genéricos (datos en FIGDATA): con reloj, combos, puntos y estrellas --- */
+function figGame(el,D,L){if(!D){el.innerHTML='';return}const key='fig_'+L.fig,N=Math.min(8,D.items.length),TQ=20;let R,k,ok,pts,combo,maxc,timer=null,res=[];
+ st.figBest=st.figBest||{};
+ const stop=()=>{if(timer){clearInterval(timer);timer=null}};
+ const start=()=>{stop();R=gshuf(D.items).slice(0,N);k=0;ok=0;pts=0;combo=0;maxc=0;res=[];draw()};
+ const end=()=>{stop();const win=ok>=N-2,stars=ok>=N?3:ok>=N-1?3:win?2:ok>=N/2?1:0,best=st.figBest[key]||0,rec=pts>best;if(rec)st.figBest[key]=pts;
+  el.innerHTML=`<div class="game fg2"><div class="ghead"><b>Minijuego · ${esc(D.title)}</b></div><div class="fgend"><div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15*i+.1}s">★</span>`).join('')}</div><p class="fgpts"><b>${pts}</b> puntos${rec?' · <span class="rec">¡nuevo récord!</span>':best?` · récord ${best}`:''}</p><p>${ok} de ${N} correctas · mejor combo ×${maxc}</p><div class="gdots">${res.map(r=>`<i class="${r?'ok':'bad'}"></i>`).join('')}</div><p>${win?'¡Bien! Ya lo dominas.':'Repasa la lección y vuelve a intentarlo: las preguntas cambian de orden.'}</p><button class="btnl" id="fgre">Jugar otra vez</button></div></div>`;
+  sfx(win?'win':'bad');if(win)miniWin(key,L.id,'Minijuego superado');else save(true);el.querySelector('#fgre').onclick=start};
+ const draw=()=>{stop();if(!el.isConnected)return;if(k>=N)return end();const it=R[k];let q,opts,a,why;
+  if(D.type==='sort'){q=it[0];opts=D.buckets.map((b,i)=>({t:b,i}));a=it[1];why=it[2]}else{q=it.q;opts=gshuf(it.o.map((t,i)=>({t,i})));a=it.a;why=it.why}
+  const mult=1+.25*Math.min(combo,4);
+  el.innerHTML=`<div class="game fg2"><div class="ghead"><b>Minijuego · ${esc(D.title)}</b><span class="fgsc"><span class="combo${combo>1?' on':''}">×${mult.toFixed(2).replace(/\.?0+$/,'')}</span> <b id="fgpts">${pts}</b> pts</span></div>
+   <div class="gdots">${R.map((_,i)=>`<i class="${i<res.length?(res[i]?'ok':'bad'):i===k?'cur':''}"></i>`).join('')}</div><div class="gtimer"><i id="fgt"></i></div>
+   <p class="sq${D.type==='pick'&&D.mono?' mono':''}">${esc(q)}</p><div class="opts${D.type==='sort'?' row':''}">${opts.map((x,j)=>`<button data-i="${x.i}"${D.mono&&D.type==='pick'?' class="mono"':''}><kbd>${j+1}</kbd>${esc(x.t)}</button>`).join('')}</div><div class="why" id="fgw"></div></div>`;
+  const t0=Date.now(),bar=el.querySelector('#fgt');let d=false;
+  timer=setInterval(()=>{if(!el.isConnected)return stop();const f=Math.max(0,1-(Date.now()-t0)/1000/TQ);bar.style.width=(100*f)+'%';bar.classList.toggle('low',f<.3);if(f<=0)stop()},100);
+  const pick=b=>{if(d)return;d=true;stop();const g=+b.dataset.i===a,secs=(Date.now()-t0)/1000;let gain=0;
+   if(g){ok++;combo++;maxc=Math.max(maxc,combo);gain=Math.round((100+Math.max(0,50*(1-secs/TQ)))*(1+.25*Math.min(combo-1,4)));pts+=gain;sfx(combo>2?'combo':'ok')}else{combo=0;sfx('bad');b.classList.add('shake')}
+   res.push(g);b.classList.add(g?'right':'wrong');el.querySelector(`[data-i="${a}"]`).classList.add('right');el.querySelectorAll('[data-i]').forEach(x=>x.disabled=true);
+   if(g){const f=document.createElement('span');f.className='fgfloat';f.textContent='+'+gain+(combo>1?` · combo ${combo}`:'');b.appendChild(f)}
+   el.querySelector('#fgpts').textContent=pts;
+   el.querySelector('#fgw').innerHTML=`${g?`<strong style="color:var(--ok)">${secs<5?'¡Rapidísimo!':combo>2?'¡En racha!':'Correcto.'}</strong>`:`<strong style="color:var(--bad)">No.</strong> Era: <b>${esc(D.type==='sort'?D.buckets[a]:it.o[a])}</b>.`} ${esc(why||'')} <button class="btnl" id="fgn">${k+1<N?'Siguiente':'Ver resultado'}</button>`;
+   const nx=el.querySelector('#fgn');nx.onclick=()=>{k++;draw()};nx.focus({preventScroll:true})};
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>pick(b));
+  el.onkeydown=e=>{if(e.target.matches('input,textarea'))return;const n=+e.key;if(!d&&n>=1&&n<=opts.length){e.preventDefault();pick(el.querySelectorAll('[data-i]')[n-1])}};
+  el.tabIndex=-1};
  start()}
 /* --- Encuentra el error: lee la salida como en el trabajo --- */
 const ERRP=[[10,'VENTAS',20,'RRHH'],[30,'CAMARAS',40,'SOPORTE'],[50,'COMPRAS',60,'CONTABILIDAD'],[70,'VOZ',80,'INVITADOS']];
