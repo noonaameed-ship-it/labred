@@ -763,7 +763,9 @@ pre.showout{background:#111820;color:#d6e2ea;font:12.5px/1.45 "IBM Plex Mono",mo
  .v2 .shbody{grid-template-columns:1fr 1fr;padding:14px 4px 4px}.v2 .shfoot{border-radius:8px}
  .v2 .shhead,.v2 .shtitle{padding-left:22px;padding-right:22px}
  .v2 .vend,.v2 .pref{display:table}
- .v2 .shkeys{grid-template-columns:repeat(4,1fr)}}
+ .v2 .shkeys{grid-template-columns:repeat(4,1fr)}
+ .v2 .cs h4,.v2 .cs h3{break-after:avoid}.v2 table tr{break-inside:avoid}.v2 table thead{display:table-header-group}
+ .v2 table:has(th:nth-child(6)){font-size:9.5px;table-layout:fixed;width:100%}.v2 table:has(th:nth-child(6)) th:first-child{width:12%}.v2 table:has(th:nth-child(6)) td{overflow-wrap:anywhere}.v2 table:has(th:nth-child(6)) td,.v2 table:has(th:nth-child(6)) th{padding:4px 5px}}
 .v2 .cstack{display:flex;flex-direction:column;gap:14px;min-width:0}
 .wkbar{flex-wrap:wrap;gap:8px 12px}
 .wkbar span.wkt{display:block;line-height:1.5;flex:1 1 220px;min-width:0}
@@ -1765,3 +1767,4 @@ table.vend{display:table;gap:0}
  .cs.wide table.ct.vend td:first-child,.cs.wide table.ct.vend th:first-child{position:sticky;left:0;z-index:1;background:var(--paper)}}
 /* sombras que avisan que la tabla se desliza */
 .tscroll,.cs.wide{background:linear-gradient(to right,var(--paper) 30%,transparent) left/28px 100% no-repeat local,linear-gradient(to left,var(--paper) 30%,transparent) right/28px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.2),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.2),transparent) right/12px 100% no-repeat scroll}
+.shfoot span:first-child{flex:none;white-space:nowrap}
