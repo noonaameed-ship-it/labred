@@ -1,5 +1,5 @@
 /* PacketPath · misiones de los labs 3D y de consola (compartidas). */
-import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs,z7i,z7nb,z7routes,z8ps,z8snoop,z8trust,z9poe,z9rad,z9port,z10ops} from './site3d-cli.js?v=202612070955';
+import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs,z7i,z7nb,z7routes,z8ps,z8snoop,z8trust,z9poe,z9rad,z9port,z10ops} from './site3d-cli.js?v=202612071011';
 export const key=(a,b)=>[a,b].sort().join('|');
 const FULL1=[['PP:01','ACC1:Gi0/1','utp'],['PP:02','ACC1:Gi0/2','utp'],['PP:03','ACC2:Gi0/1','utp'],['PP:04','ACC2:Gi0/2','utp']];
 const FULL2=[['ACC1:Te0/1','CORE:Te0/1','fibra'],['ACC2:Te0/1','CORE:Te0/2','fibra']];

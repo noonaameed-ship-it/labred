@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, '..'), SITE = 'https://packetpath.com.mx';
 const V = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).v } catch (e) { return '1' } })();
 
 /* ---------- contenido ---------- */
-const files = ['content.js', 'content0.js', 'content2.js', 'content3.js', 'content4.js', 'content5.js', 'content6.js', 'content7.js', 'content8.js', 'content9.js', 'content10.js', 'content11.js', 'content12.js', 'content13.js', 'content14.js', 'content15.js', 'content16.js', 'd3track.js'];
+const files = ['content.js', 'content0.js', 'content2.js', 'content3.js', 'content4.js', 'content5.js', 'content6.js', 'content7.js', 'content8.js', 'content9.js', 'content10.js', 'content11.js', 'content12.js', 'content13.js', 'content14.js', 'content15.js', 'content16.js', 'content17.js', 'd3track.js'];
 const src = files.map(f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')).join('\n;\n') + '\n;globalThis.__X={LES,LEVELS};';
 const ctx = { console, document: { addEventListener() { }, querySelector() { return null }, createElement() { return {} } }, localStorage: { getItem() { return null } }, navigator: {} };
 ctx.window = ctx; vm.createContext(ctx); vm.runInContext(src, ctx);
@@ -230,7 +230,8 @@ const GAMES = [
   ['wifi', '📶 Canales y PoE', 'Canales de 2.4 GHz que no se enciman y cuánta energía pide cada equipo.'],
   ['borde', '🛡️ Borde y BGP', 'Firewall con estado, NAT, puertos de VPN y qué ruta BGP gana.'],
   ['ops', '📊 Turno de operación', 'Syslog, bytes a Mbps, códigos de API, Netmiko y Ansible contra reloj.'],
-  ['v6q', '📞 IPv6 y voz', 'Tipos de IPv6, la forma correcta, el RA, las marcas DSCP y el ancho de banda de una llamada.']];
+  ['v6q', '📞 IPv6 y voz', 'Tipos de IPv6, la forma correcta, el RA, las marcas DSCP y el ancho de banda de una llamada.'],
+  ['ha', '🛟 Alta disponibilidad', 'MAC virtuales de VRRP y HSRP, tracking, multicast e IGMP, y qué camino elige una SD-WAN.']];
 write('juegos/index.html', page({ title: 'Juegos para aprender redes gratis: subredes, puertos, OSI, comandos | PacketPath', desc: 'Juegos gratis en español para aprender redes: sprint de subredes, puertos relámpago, capas OSI, bits, cables y comandos de Cisco, Aruba y Juniper.', url: '/juegos/', cur: 'juegos',
   ld: { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Juegos para aprender redes', itemListElement: GAMES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g[1].replace(/^\S+\s/, ''), url: `${SITE}/#juego-${g[0]}` })) },
   body: `<div class="pubwrap one"><header class="pubhero pban"><div class="pbtxt"><p class="tid">Juega y aprende · sin cuenta</p><h1>Aprende redes <mark>jugando</mark></h1><p>Rondas cortas, con explicación en cada respuesta. Juega sin registrarte; con cuenta guardas tu récord y subes en el ranking.</p></div><div class="pbvis"><div class="pbmed pbphone"><video autoplay muted loop playsinline preload="metadata" poster="/media/equipos/juego.jpg" src="/media/equipos/juego.mp4" aria-label="Así se ve un juego"></video></div></div></header><div class="prows">${GAMES.map((g,i) => `<a class="prow" href="/#juego-${g[0]}"><i>${String(i+1).padStart(2,'0')}</i><span><b>${g[1]}</b><small>${g[2]}</small></span><em aria-hidden="true">Jugar →</em></a>`).join('')}</div></div>` }));
