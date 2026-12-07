@@ -1723,3 +1723,14 @@ p.combo{margin:6px 0 0;width:max-content;max-width:100%}
 .fwtests>li.bad{border-left-color:var(--bad)}.fwtests>li b{font-size:14px}.fwtests ol{margin:4px 0 0;padding-left:18px;font:12.5px/1.45 "IBM Plex Mono",monospace;color:var(--mut)}
 .fwsol{white-space:pre-wrap;font:12.5px/1.5 "IBM Plex Mono",monospace;background:var(--soft);padding:10px;border-radius:8px;max-height:320px;overflow:auto}
 .fwvs{margin-top:8px}
+/* labs NOC (Zona 13) */
+.mnt{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}.mnt th,.mnt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.mnt code{font-size:12.5px}
+.mnlog,.mncap{display:flex;flex-direction:column;gap:2px;margin:12px 0;background:#0b0f14;border-radius:10px;padding:8px;max-height:60vh;overflow:auto}
+.mnl,.mnp{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:6px 8px;border-radius:6px;color:#d1fae5;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+.mnl:hover,.mnp:hover{background:#16202b}.mnl.on,.mnp.on{background:#1e3a5f;outline:2px solid #60a5fa}.mnl.key,.mnp.key{outline:2px solid #4ade80}
+.mnph,.mnp{display:grid;grid-template-columns:2.2em 5.5em 9em 9em 3.6em minmax(0,1fr);gap:6px}.mnph{color:#93c5fd;font:600 11.5px ui-monospace,monospace;padding:4px 8px}.mnp.warn{color:#fca5a5}
+@media(max-width:700px){.mnph{display:none}.mnp{grid-template-columns:2em minmax(0,1fr);}.mnp span:nth-child(2),.mnp span:nth-child(3),.mnp span:nth-child(4){display:none}.mnp span:nth-child(5){grid-column:2;color:#93c5fd}.mnp span:nth-child(6){grid-column:1/-1}}
+.mnqs{display:flex;flex-direction:column;gap:12px;margin:10px 0}.mnq{display:flex;flex-direction:column;gap:6px;border:0;padding:0;margin:0}.mnq input[type=text]{max-width:160px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:15px "IBM Plex Mono",monospace}
+.mnopt{display:flex;gap:8px;align-items:flex-start;padding:6px 0;line-height:1.4}
+.mntw{overflow-x:auto;margin:10px 0}.mntw .mnt{margin:0;min-width:520px}.mnt code{white-space:nowrap}
+.mnrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin:10px 0}.mnrow{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.mnrow code{font-size:13px;white-space:nowrap}
