@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch de capa 3: SVI en Cisco, Aruba, Juniper y Extreme · Curso de redes gratis | PacketPath</title>
+<meta name="description" content="Switch de capa 3: SVI en Cisco, Aruba, Juniper y Extreme: Un switch de capa 3 rutea por hardware entre sus propias VLAN. El gateway de cada VLAN es una…">
+<link rel="canonical" href="https://packetpath.com.mx/aprende/switch-de-capa-3-svi-en-cisco-aruba-juniper-y-extreme/">
+<meta property="og:title" content="Switch de capa 3: SVI en Cisco, Aruba, Juniper y Extreme · Curso de redes gratis | PacketPath">
+<meta property="og:description" content="Switch de capa 3: SVI en Cisco, Aruba, Juniper y Extreme: Un switch de capa 3 rutea por hardware entre sus propias VLAN. El gateway de cada VLAN es una…">
+<meta property="og:url" content="https://packetpath.com.mx/aprende/switch-de-capa-3-svi-en-cisco-aruba-juniper-y-extreme/">
+<meta property="og:image" content="https://packetpath.com.mx/img/og.png?v=3">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1d24">
+<link rel="icon" type="image/svg+xml" href="/img/mark.svg">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css?v=202612071204">
+<link rel="stylesheet" href="/css/public.css?v=202612071204">
+<script>try{var t=localStorage.getItem('labred_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"Switch de capa 3: SVI en Cisco, Aruba, Juniper y Extreme","description":"Switch de capa 3: SVI en Cisco, Aruba, Juniper y Extreme: Un switch de capa 3 rutea por hardware entre sus propias VLAN. El gateway de cada VLAN es una…","inLanguage":"es","learningResourceType":"Lesson","educationalLevel":"Intermedio","isAccessibleForFree":true,"url":"https://packetpath.com.mx/aprende/switch-de-capa-3-svi-en-cisco-aruba-juniper-y-extreme/","provider":{"@type":"Organization","name":"PacketPath","url":"https://packetpath.com.mx/"},"isPartOf":{"@type":"Course","name":"Redes desde cero hasta stacking","url":"https://packetpath.com.mx/aprende/","provider":{"@type":"Organization","name":"PacketPath","url":"https://packetpath.com.mx/"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aprende","item":"https://packetpath.com.mx/aprende/"},{"@type":"ListItem","position":2,"name":"Zona 6: Ruteo entre VLAN","item":"https://packetpath.com.mx/aprende/#zona-6"},{"@type":"ListItem","position":3,"name":"Switch de capa 3: SVI en Cisco, Aruba, Juniper y Extreme","item":"https://packetpath.com.mx/aprende/switch-de-capa-3-svi-en-cisco-aruba-juniper-y-extreme/"}]}]}</script>
+</head>
+<body class="pub">
+<header class="pubtop"><a class="publogo" href="/" aria-label="PacketPath, inicio"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1d24"/><path d="M8 24V17.5Q8 13 12.5 13H19.5Q24 13 24 8.5" fill="none" stroke="#33d17f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="24" r="3.2" fill="#33d17f"/><circle cx="24" cy="8" r="3.2" fill="#33d17f"/><rect x="13.5" y="10.5" width="5" height="5" rx="1.2" fill="#f5b300"/></svg><span>Packet<b>Path</b></span></a>
+<nav aria-label="Secciones"><a href="/aprende/" aria-current="page">Aprende</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a class="pubcta" href="/#entrar">Entrar</a></nav></header>
+<main id="main"><div class="pubwrap"><article class="lec pubart">
+<nav class="crumb" aria-label="Ruta"><a href="/aprende/">Aprende</a> / <a href="/aprende/#zona-6">Zona 6 · Ruteo entre VLAN</a></nav>
+<h1>Switch de capa 3: SVI en Cisco, Aruba, Juniper y Extreme</h1>
+<div class="pubstory"><span class="tid">El ticket</span><p>El edificio central tiene 12 VLAN y el router-on-a-stick ya no da más: el uplink al router va saturado todo el día. Lupita: "El CORE es de capa 3. Que él sea el gateway de todas las VLAN y el router se queda solo para salir a Internet."</p></div>
+<div class="lintro"><p>Un <strong>switch de capa 3</strong> rutea por hardware entre sus propias VLAN. El gateway de cada VLAN es una <strong>interfaz virtual</strong>: la <strong>SVI</strong> (switched virtual interface). Cisco y Aruba la llaman <code>interface vlan</code>; Juniper la llama <strong>irb</strong>. El tráfico entre VLAN ya no sale del CORE hacia un router: entra por un trunk, se rutea dentro del switch y baja por otro trunk.</p></div><section class="lsec"><header class="lsh"><span class="lnum">01</span><h2>Cisco Catalyst</h2></header><div class="lsb"><pre class="ejcli">ip routing                        ← el ruteo IP viene APAGADO
+interface vlan 10
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+interface vlan 20
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+!
+show ip interface brief
+show ip route</pre><p><strong>Trampas:</strong> en los Catalyst el ruteo IP está deshabilitado por defecto. Sin <code>ip routing</code>, las SVI contestan ping (el switch se porta como una PC con varias IP), pero <strong>no pasan tráfico entre VLAN</strong>. Además, una SVI solo queda <em>up/up</em> si la VLAN existe y tiene al menos un puerto activo en ella (un access o un trunk que la lleve).</p></div></section><section class="lsec"><header class="lsh"><span class="lnum">02</span><h2>Aruba AOS-CX</h2></header><div class="lsb"><pre class="ejcli">interface vlan 10
+ ip address 192.168.10.1/24
+interface vlan 20
+ ip address 192.168.20.1/24
+!
+show ip interface brief
+show ip route</pre><p>En AOS-CX no hay un "ip routing" global: en cuanto las interfaces vlan tienen IP y están arriba, el switch rutea entre ellas. La IP se escribe con prefijo (/24). Los puertos de acceso llevan <code>no routing</code> (capa 2), que es lo normal en los 6200/6300.</p></div></section><section class="lsec"><header class="lsh"><span class="lnum">03</span><h2>Juniper EX (ELS)</h2></header><div class="lsb"><pre class="ejcli">set interfaces irb unit 10 family inet address 192.168.10.1/24
+set interfaces irb unit 20 family inet address 192.168.20.1/24
+set vlans VENTAS l3-interface irb.10
+set vlans RRHH l3-interface irb.20
+commit
+
+run show route
+run show interfaces terse irb</pre><p><strong>Trampa:</strong> la irb con IP no sirve hasta que la <strong>ligas a su VLAN</strong> con <code>l3-interface</code>. Solo se permite una irb por VLAN. El número de unit no tiene que coincidir con el de la VLAN, pero por orden se usa el mismo.</p></div></section><section class="lsec"><header class="lsh"><span class="lnum">04</span><h2>Extreme EXOS</h2></header><div class="lsb">
+<pre class="ejcli">create vlan VENTAS tag 10
+configure vlan VENTAS ipaddress 192.168.10.1/24
+create vlan RRHH tag 20
+configure vlan RRHH ipaddress 192.168.20.1/24
+enable ipforwarding                ← el ruteo IP viene APAGADO
+!
+show vlan
+show iproute</pre><p>En EXOS no hay <em>interface vlan</em>: la VLAN tiene nombre y la IP va en la VLAN misma. Sin <code>enable ipforwarding</code> cada VLAN alcanza su gateway, pero el switch no pasa tráfico de una a otra.</p></div></section><section class="lsec"><header class="lsh"><span class="lnum">05</span><h2>Extreme VOSS</h2></header><div class="lsb">
+<pre class="ejcli">vlan create 10 name VENTAS type port-mstprstp 0
+vlan create 20 name RRHH type port-mstprstp 0
+interface vlan 10
+ ip address 192.168.10.1 255.255.255.0
+ exit
+interface vlan 20
+ ip address 192.168.20.1 255.255.255.0
+ exit
+!
+show ip interface
+show ip route</pre><p>VOSS se parece a Cisco en la forma (<code>interface vlan</code>), pero la VLAN se crea con su tipo y su instancia de STP (<code>port-mstprstp 0</code>).</p></div></section><section class="lsec"><header class="lsh"><span class="lnum">06</span><h2>Comparado con router-on-a-stick</h2></header><div class="lsb"><table><tr><th></th><th>Router-on-a-stick</th><th>Switch de capa 3 (SVI)</th></tr><tr><td>Gateway</td><td>Subinterfaz del router</td><td>SVI / irb en el CORE</td></tr><tr><td>Camino del tráfico entre VLAN</td><td>Sube al router y baja por el mismo cable</td><td>Se rutea dentro del CORE</td></tr><tr><td>Rendimiento</td><td>Limitado por un cable y el router</td><td>Ruteo por hardware a velocidad de los puertos</td></tr><tr><td>Uso típico</td><td>Sucursal pequeña</td><td>Edificio o campus</td></tr></table><div class="ejr"><p class="ejh">Ejemplo resuelto · el CORE del edificio central</p><p>CORE Catalyst con VLAN 10 y 20 en trunks hacia ACC1 y ACC2. Las PCs ya tienen gateway .1.</p><ul class="pasos"><li>Pones <code>interface vlan 10</code> y <code>interface vlan 20</code> con IP .1 y <code>no shutdown</code>.</li><li>Desde una PC: <code>ping 192.168.10.1</code> funciona, pero <code>ping 192.168.20.12</code> no.</li><li><code>show ip route</code> no muestra rutas sino "Default gateway is not set": el ruteo está apagado.</li><li>Agregas <code>ip routing</code> y aparecen dos redes <strong>C</strong> (conectadas). El ping entre VLAN ya contesta, con TTL 127.</li></ul></div><p class="pubplay">🎮 ¿qué falta para que rutee? <a href="/#leccion-r3">Juégalo en la lección interactiva →</a></p></div></section>
+<section class="lsec pubreal"><h2>Así lo ves en la vida real</h2><p>En casi cualquier empresa mediana el CORE es el gateway de todas las VLAN internas y el firewall solo recibe lo que va a Internet o a otras sedes. Cuando una VLAN nueva "no sale", la lista es corta: ¿existe la VLAN en el CORE?, ¿la lleva el trunk?, ¿la SVI está up/up con la IP correcta?, ¿las PCs tienen ese gateway?</p></section>
+<section class="pubdefs"><h2>Palabras clave</h2><dl><dt>SVI</dt><dd>Switched Virtual Interface: interfaz lógica de capa 3 de un switch asociada a una VLAN.</dd><dt>IRB</dt><dd>Integrated Routing and Bridging: interfaz de capa 3 de Junos que se liga a una VLAN con l3-interface.</dd><dt>Switch de capa 3</dt><dd>Switch que, además de conmutar tramas, rutea paquetes IP entre sus interfaces de capa 3.</dd></dl></section>
+<section class="pubquiz"><h2>Ponte a prueba</h2><p class="small">Piensa tu respuesta y después ábrela. En la <a href="/#leccion-r3">lección interactiva</a> hay más preguntas y suma puntos.</p><div class="pq"><p><b>1.</b> ¿Qué es una SVI?</p><ol type="a"><li>Interfaz virtual de capa 3 de una VLAN</li><li>Un puerto físico del switch dedicado a una VLAN</li><li>Un tipo de trunk que lleva una sola VLAN</li><li>Una VLAN especial solo para gestión</li></ol><details><summary>Ver respuesta</summary><p><b>Interfaz virtual de capa 3 de una VLAN</b>. interface vlan en Cisco y Aruba; irb en Juniper.</p></details></div><div class="pq"><p><b>2.</b> Catalyst: configuraste las SVI y responden ping, pero no hay tráfico entre VLAN. ¿Qué falta?</p><ol type="a"><li>ip routing</li><li>no shutdown en los trunks</li><li>spanning-tree</li><li>ip default-gateway</li></ol><details><summary>Ver respuesta</summary><p><b>ip routing</b>. En los Catalyst el ruteo IP viene deshabilitado.</p></details></div><div class="pq"><p><b>3.</b> Aruba AOS-CX: ¿qué se necesita para rutear entre dos interfaces vlan?</p><ol type="a"><li>Que tengan IP y estén arriba</li><li>Activar ip routing de forma global, como en Cisco</li><li>Poner routing enable en cada interface vlan</li><li>set routing-options en modo global</li></ol><details><summary>Ver respuesta</summary><p><b>Que tengan IP y estén arriba</b>. AOS-CX rutea entre las SVI con IP.</p></details></div><div class="pq"><p><b>4.</b> Juniper: la irb.10 tiene IP pero la VLAN 10 no tiene gateway. ¿Qué falta?</p><ol type="a"><li>set vlans VENTAS l3-interface irb.10</li><li>set interfaces irb unit 10 family inet enable</li><li>set vlans VENTAS vlan-id 10 irb</li><li>set routing-options irb.10</li></ol><details><summary>Ver respuesta</summary><p><b>set vlans VENTAS l3-interface irb.10</b>. La irb se liga a la VLAN con l3-interface.</p></details></div></section>
+<aside class="pubcard"><h2>Ahora hazlo con tus manos</h2><p>En PacketPath esta lección viene con preguntas que suman puntos, minijuegos y labs en consola de Cisco, Aruba y Juniper. Gratis.</p><p class="pubbtns"><a class="btnl" href="/#leccion-r3">Abrir la lección interactiva</a><a class="btn" href="/juegos/">Ver los juegos</a></p></aside>
+<nav class="pubpn" aria-label="Lecciones"><a href="/aprende/router-on-a-stick-un-cable-varias-vlan/"><span class="small">← Anterior</span><b>Router-on-a-stick: un cable, varias VLAN</b></a><a class="nx" href="/aprende/la-tabla-de-ruteo-y-la-ruta-por-defecto/"><span class="small">Siguiente →</span><b>La tabla de ruteo y la ruta por defecto</b></a></nav>
+</article>
+<aside class="pubside"><h2>Zona 6 · Ruteo entre VLAN</h2><ol><li><a href="/aprende/por-que-las-vlan-no-se-hablan-el-gateway/">Por qué las VLAN no se hablan: el gateway</a></li><li><a href="/aprende/router-on-a-stick-un-cable-varias-vlan/">Router-on-a-stick: un cable, varias VLAN</a></li><li aria-current="page"><a href="/aprende/switch-de-capa-3-svi-en-cisco-aruba-juniper-y-extreme/">Switch de capa 3: SVI en Cisco, Aruba, Juniper y Extreme</a></li><li><a href="/aprende/la-tabla-de-ruteo-y-la-ruta-por-defecto/">La tabla de ruteo y la ruta por defecto</a></li><li><a href="/aprende/dhcp-relay-un-servidor-para-todas-las-vlan/">DHCP relay: un servidor para todas las VLAN</a></li></ol><p><a href="/aprende/">Ver todo el temario →</a></p></aside></div></main>
+<footer class="pubfoot"><div><b>PacketPath</b> · practica redes como si ya trabajaras en ello: fundamentos, VLAN, subredes, Spanning Tree, ruteo, seguridad del acceso y Wi-Fi empresarial con labs de consola en Cisco, Aruba y Juniper. Gratis y en español.</div>
+<nav aria-label="Más"><a href="/aprende/">Temario</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a href="/equipos/">Escuelas y empresas</a><a href="/#ayuda">Ayuda</a><a href="/#privacidad">Privacidad</a></nav><nav aria-label="Contacto y redes" class="psoc"><a href="https://www.instagram.com/packetpathacademy/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@packetpathacademy" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/packetpath/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:packetpathacademy@gmail.com">packetpathacademy@gmail.com</a></nav></footer>
+<script src="/js/ejdata.js?v=202612071204" defer></script><script src="/js/ejsim.js?v=202612071204" defer></script><script>addEventListener('DOMContentLoaded',()=>{try{window.hydrateEj&&hydrateEj(document.querySelector('.pubart'))}catch(e){}})</script>
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2634746b1fbb4860bf17ca12e2ed624f"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
