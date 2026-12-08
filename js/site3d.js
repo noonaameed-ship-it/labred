@@ -1,8 +1,8 @@
 /* PacketPath · Sitio 3D: cuarto de telecomunicaciones con racks, puertos y cables que el alumno conecta. */
 import * as THREE from './vendor/three.module.min.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs} from './site3d-cli.js?v=202612072043';
-import {initRPG} from './site3d-rpg.js?v=202612072043';
+import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs} from './site3d-cli.js?v=202612072047';
+import {initRPG} from './site3d-rpg.js?v=202612072047';
 
 const COL={utp:0x2f7bf2,fibra:0xf59e0b,consola:0x7dd3fc,stack:0x7c3aed,horiz:0x6b7280};
 const CABLE={utp:'UTP (cobre)',fibra:'Fibra',consola:'Consola',stack:'Stack'};
@@ -12,11 +12,11 @@ const pad=n=>String(n).padStart(2,'0');
 const key=(a,b)=>[a,b].sort().join('|');
 
 /* ---------- misiones ---------- */
-import {MIS,CASES,ticketPre,FULL1,FULL2,FULL4,preCfg,VMIS} from './site3d-mis.js?v=202612072043';
+import {MIS,CASES,ticketPre,FULL1,FULL2,FULL4,preCfg,VMIS} from './site3d-mis.js?v=202612072047';
 
 /* ---------- progreso ---------- */
 const prog={get(){try{if(window.PP3D)return window.PP3D.get();return JSON.parse(localStorage.getItem('pp3d')||'{}')}catch(e){return{}}},
- set(id,stars){try{if(/^v/.test(id)){const p=this.get();p[id]=Math.max(p[id]||0,stars);if(window.PP3D)window.PP3D.done(id,stars);else localStorage.setItem('pp3d',JSON.stringify(p));const pr=[['v1','v2'],['v3','v4'],['v5','v6'],['v9','v10']].map(x=>Math.min(p[x[0]]||0,p[x[1]]||0));const best=Math.max(...pr);if(best>=70&&window.PP3D)window.PP3D.done('d5c',best);return}if(window.PP3D)return window.PP3D.done(id,stars);const p=this.get();p[id]=Math.max(p[id]||0,stars);localStorage.setItem('pp3d',JSON.stringify(p))}catch(e){}}};
+ set(id,stars){try{if(/^v/.test(id)){const p=this.get();p[id]=Math.max(p[id]||0,stars);if(window.PP3D)window.PP3D.done(id,stars);else localStorage.setItem('pp3d',JSON.stringify(p));const pr=[['v1','v2'],['v3','v4'],['v5','v6'],['v9','v10'],['v11','v11']].map(x=>Math.min(p[x[0]]||0,p[x[1]]||0));const best=Math.max(...pr);if(best>=70&&window.PP3D)window.PP3D.done('d5c',best);return}if(window.PP3D)return window.PP3D.done(id,stars);const p=this.get();p[id]=Math.max(p[id]||0,stars);localStorage.setItem('pp3d',JSON.stringify(p))}catch(e){}}};
 
 let S=null;
 const UNL={t1:'d0b',c1:'d3b',c2:'d5b',c3:'d3b',c4:'d7a',c5:'d8b',c6:'d9a',c7:'d10a'};
@@ -257,7 +257,7 @@ export function mount(view,start){
  [hemi,dl,fl2].forEach(l=>l.userData.base=l.intensity);S.cleanup=[];
  S.rpg=window.__s3rpg=initRPG({THREE,scene,cam,ctl,canvas,stage,view,S,lbl,say,loadM,fly,VIEWS,sfx,dark,lights:[hemi,dl,fl2],task,prog:(id,sc)=>{prog.set(id,sc);const b=view.querySelector(`[data-case="${CASES.findIndex(c=>c.id===id)}"] em`);if(b)b.textContent=(sc>=70?'✓ ':'✗ ')+sc},onUnmount:f=>S.cleanup.push(f),loadFirst:()=>load(0)});
  view.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{view.querySelectorAll('[data-m],[data-case]').forEach(x=>x.classList.toggle('on',x===b));drop();selCable(null);closeCon();S.rpg.start(CASES[+b.dataset.case]);stage.scrollIntoView({block:'start',behavior:'smooth'})}));
- if(/^z\d+$/.test(start||''))start='d'+start.slice(1)+'a';if(start==='d5c'){const vv=getV();start={aruba:'v1',cisco:'v3',juniper:'v5',exos:'v9'}[vv]}const ci=CASES.findIndex(c=>c.id===start&&isOpen(c.id));if(ci>=0){load(0);S.rpg.start(CASES[ci]);setTimeout(()=>stage.scrollIntoView({block:'start',behavior:'smooth'}),300)}const si=ci>=0?-2:MIS.findIndex(m=>m.id===start&&isOpen(m.id)),first=MIS.findIndex(m=>!m.v&&isOpen(m.id)&&(/^d/.test(m.id)?!(done[m.id]>=PASS3):!done[m.id]));const anyOpen=MIS.some(m=>isOpen(m.id)),lastOpen=MIS.map(m=>isOpen(m.id)).lastIndexOf(true);if(si!==-2)load(si>=0?si:first>=0?first:Math.max(0,lastOpen));if(!anyOpen&&ci<0){stage.insertAdjacentHTML('beforeend','<div class="s3help"><div><h3>🔒 Tus labs 3D se abren conforme avanzas</h3><p>Cada zona tiene dos labs 3D justo antes de su certificación. El primero, <b>3D-0A</b>, se abre al terminar los tickets de la Zona 0.</p><p class="small">Mientras tanto, puedes ver el cuarto de telecom: gira y acerca para conocer los racks.</p><a class="btn" href="#mapa">Ir a mi mapa</a> <button class="btnl" onclick="this.closest(\'.s3help\').remove()">Solo ver el cuarto</button></div></div>')}if(si>=0)setTimeout(()=>stage.scrollIntoView({block:'start',behavior:'smooth'}),300);
+ if(/^z\d+$/.test(start||''))start='d'+start.slice(1)+'a';if(start==='d5c'){const vv=getV();start={aruba:'v1',cisco:'v3',juniper:'v5',exos:'v9',voss:'v11'}[vv]}const ci=CASES.findIndex(c=>c.id===start&&isOpen(c.id));if(ci>=0){load(0);S.rpg.start(CASES[ci]);setTimeout(()=>stage.scrollIntoView({block:'start',behavior:'smooth'}),300)}const si=ci>=0?-2:MIS.findIndex(m=>m.id===start&&isOpen(m.id)),first=MIS.findIndex(m=>!m.v&&isOpen(m.id)&&(/^d/.test(m.id)?!(done[m.id]>=PASS3):!done[m.id]));const anyOpen=MIS.some(m=>isOpen(m.id)),lastOpen=MIS.map(m=>isOpen(m.id)).lastIndexOf(true);if(si!==-2)load(si>=0?si:first>=0?first:Math.max(0,lastOpen));if(!anyOpen&&ci<0){stage.insertAdjacentHTML('beforeend','<div class="s3help"><div><h3>🔒 Tus labs 3D se abren conforme avanzas</h3><p>Cada zona tiene dos labs 3D justo antes de su certificación. El primero, <b>3D-0A</b>, se abre al terminar los tickets de la Zona 0.</p><p class="small">Mientras tanto, puedes ver el cuarto de telecom: gira y acerca para conocer los racks.</p><a class="btn" href="#mapa">Ir a mi mapa</a> <button class="btnl" onclick="this.closest(\'.s3help\').remove()">Solo ver el cuarto</button></div></div>')}if(si>=0)setTimeout(()=>stage.scrollIntoView({block:'start',behavior:'smooth'}),300);
  // ---------- ciclo ----------
  const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
  S.ro=new ResizeObserver(fit);S.ro.observe(stage);fit();
