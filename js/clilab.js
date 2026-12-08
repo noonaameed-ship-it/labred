@@ -8,8 +8,8 @@ import {VMIS,preCfg} from './site3d-mis.js';
 
 const PASS=70,key=(a,b)=>[a,b].sort().join('|');
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const VS={aruba:['v1','v2'],cisco:['v3','v4'],juniper:['v5','v6']};
-const VNS={cisco:'Cisco',aruba:'Aruba',juniper:'Juniper'};
+const VS={aruba:['v1','v2'],cisco:['v3','v4'],juniper:['v5','v6'],exos:['v9','v10']};
+const VNS={cisco:'Cisco',aruba:'Aruba',juniper:'Juniper',exos:'Extreme EXOS'};
 const CAB={utp:'UTP',fibra:'Fibra',stack:'Stack',consola:'Consola'};
 const getV=()=>{let x='cisco';try{x=localStorage.getItem('pp3dv')||'cisco'}catch(e){}return VS[x]?x:'cisco'};
 const setV=v=>{try{localStorage.setItem('pp3dv',v)}catch(e){}};
@@ -97,7 +97,7 @@ function topo(S){const m=S.m,ds=S.devs,used=new Set(ds),lines=[];const cab=cable
 
 export function mount(view,arg){
  if(view._clOff){view._clOff();view._clOff=null}
- if(/^v[1-8]$/.test(arg))return practice(view,ALL.find(m=>m.id===arg));
+ if(/^v([1-9]|10)$/.test(arg))return practice(view,ALL.find(m=>m.id===arg));
  if(arg==='ciego')return blind(view);
  return index(view)}
 
@@ -107,8 +107,8 @@ function index(view){const P=P3(),open0=P.open('d5c'),got=P.get(),v=getV();
  const exOk=m=>!!((P.own&&P.own())||(P.grant&&P.grant(m.id)));
  const card=m=>{const sc=got['c'+m.id],open=m.solo?exOk(m):open0||exOk(m);return`<div class="card cli"><span class="tid">${m.z}${open?'':' · 🔒'}</span><b>${esc(m.t)}</b><span class="small">${sc!=null?(sc>=PASS?'✓ ':'✗ ')+sc+'/100':'Sin intentar'}</span><span class="clact">${open?`<a class="btnl" href="#consola-${m.id}">Abrir consola</a>${m.solo?'':`<a class="btn" href="#sitio-${m.id}">Verlo en 3D</a>`}`:'<span class="small">Se abre con 3D-5C</span>'}</span></div>`};
  view.innerHTML=head('<a href="#arena">Arena</a> / labs de consola','Labs de consola: stack y multichasis','Lo mismo que en el sitio 3D, pero sin cablear: los equipos ya están conectados y tú te concentras en la configuración. El 3D es para entender dónde va cada cable; esto es para que la configuración te salga bien a la primera.')+
- `<div class="lecw"><div class="card"><h3>Tu fabricante</h3><div class="z5v">${['cisco','aruba','juniper'].map(k=>`<button class="btn${k===v?' on':''}" data-v="${k}" aria-pressed="${k===v}">${VNS[k]}</button>`).join('')}<span class="small">El lab a ciegas (TK-5060) se hace en este fabricante.</span></div></div>
- ${['aruba','cisco','juniper'].map(vv=>`<h3 class="clh">${VNS[vv]}</h3><div class="clgrid">${[...VS[vv],...(vv==='aruba'?['v7','v8'].filter(id=>exOk(ALL.find(m=>m.id===id))):[])].map(id=>card(ALL.find(m=>m.id===id))).join('')}</div>`).join('')}
+ `<div class="lecw"><div class="card"><h3>Tu fabricante</h3><div class="z5v">${['cisco','aruba','juniper','exos'].map(k=>`<button class="btn${k===v?' on':''}" data-v="${k}" aria-pressed="${k===v}">${VNS[k]}</button>`).join('')}<span class="small">El lab a ciegas (TK-5060) se hace en este fabricante.</span></div></div>
+ ${['aruba','cisco','juniper','exos'].map(vv=>`<h3 class="clh">${VNS[vv]}</h3><div class="clgrid">${[...VS[vv],...(vv==='aruba'?['v7','v8'].filter(id=>exOk(ALL.find(m=>m.id===id))):[])].map(id=>card(ALL.find(m=>m.id===id))).join('')}</div>`).join('')}
  <div class="card"><h3>TK-5060 · Consola a ciegas</h3><p>Los dos labs de tu fabricante seguidos, sin pistas ni lista de tareas. Al final entregas y se califica. Mínimo ${PASS}/100. Es obligatorio antes de la certificación de la Zona 5.</p><a class="btnl" href="#consola-ciego">Ir al lab a ciegas</a></div></div>`;
  view.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{setV(b.dataset.v);index(view)})}
 
@@ -154,7 +154,7 @@ function practice(view,m){const P=P3();
 /* ---------- a ciegas ---------- */
 function blind(view){const P=P3(),v=getV(),k5=P.get().k5;
  view.innerHTML=head('<a href="#consola">Labs de consola</a> / TK-5060','Consola a ciegas: stack y multichasis','Dos labs seguidos en tu fabricante, sin pistas ni lista de tareas. Lee el ticket, configura los equipos y entrega. Se califica al final.')+
- `<div class="lecw"><div class="card"><h3>Elige tu fabricante</h3><div class="z5v">${['cisco','aruba','juniper'].map(k=>`<button class="btn${k===v?' on':''}" data-v="${k}" aria-pressed="${k===v}">${VNS[k]}</button>`).join('')}</div>
+ `<div class="lecw"><div class="card"><h3>Elige tu fabricante</h3><div class="z5v">${['cisco','aruba','juniper','exos'].map(k=>`<button class="btn${k===v?' on':''}" data-v="${k}" aria-pressed="${k===v}">${VNS[k]}</button>`).join('')}</div>
  <ul class="clsum">${VS[v].map(id=>{const m=VMIS.find(x=>x.id===id);return`<li><b>${esc(m.t)}</b></li>`}).join('')}</ul>
  <p class="small">Mínimo para aprobar: ${PASS}/100. Cada tarea vale lo mismo. ${k5!=null?`Tu mejor calificación: <b>${k5}/100</b>.`:''} ¿Quieres practicar antes? <a href="#consola-${VS[v][0]}">Práctica guiada de ${VNS[v]}</a>.</p>
  <button class="btnl" id="clgo">Empezar</button></div></div>`;

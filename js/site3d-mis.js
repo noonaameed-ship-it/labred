@@ -1,6 +1,6 @@
 /* PacketPath · misiones de los labs 3D y de consola (compartidas). */
-import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs,z7i,z7nb,z7routes,z8ps,z8snoop,z8trust,z9poe,z9rad,z9port,z10ops} from './site3d-cli.js?v=202612072004';
-import {XS} from './site3d-xsol.js?v=202612072004';
+import {VN,pn,mkDev,IF,run,prompt,banner,prioOf,G,SN,VSF,vsxState,svlFormed,stackRing,vcState,iccpUp,mcPairs,z7i,z7nb,z7routes,z8ps,z8snoop,z8trust,z9poe,z9rad,z9port,z10ops,xStack,mlagState} from './site3d-cli.js?v=202612072043';
+import {XS} from './site3d-xsol.js?v=202612072043';
 export const key=(a,b)=>[a,b].sort().join('|');
 const FULL1=[['PP:01','ACC1:Gi0/1','utp'],['PP:02','ACC1:Gi0/2','utp'],['PP:03','ACC2:Gi0/1','utp'],['PP:04','ACC2:Gi0/2','utp']];
 const FULL2=[['ACC1:Te0/1','CORE:Te0/1','fibra'],['ACC2:Te0/1','CORE:Te0/2','fibra']];
@@ -550,6 +550,40 @@ const VMIS=[
   done:'MC-LAG arriba: dos cores independientes y ACC1 con un LAG a los dos, sin bloqueos.'}
 ];
 VMIS.forEach(m=>{m.go=['#consola-'+m.id,'Ahora en consola, sin cables']});
+
+/* Extreme EXOS: SummitStack (X440-G2, puertos alternos 27 y 28) y MLAG en el core */
+const STKX=[['ACC1:Te0/3','ACC2:Te0/4','fibra'],['ACC1:Te0/4','ACC2:Te0/3','fibra']];
+const MLX=[['CORE:Te0/3','CORE2:Te0/3','fibra'],['CORE:Te0/4','CORE2:Te0/4','fibra'],['ACC1:Te0/1','CORE:Te0/1','fibra'],['ACC1:Te0/2','CORE2:Te0/1','fibra']];
+const xs=d=>d.xstk||{},xm=d=>d.xmlag||{peers:{},ports:{}},xv=d=>d.xvrrp||{};
+const iscOk=d=>{const v=Object.keys(d.vlans).find(k=>/^isc$/i.test(d.vlans[k]));if(!v)return false;const L=d.lags[27];return!!(+v===4000&&L&&L.lacp&&L.mode==='trunk'&&(L.allowed||[]).includes(4000)&&lagHas(d,27,['Te0/3','Te0/4'])&&d.svi[4000]&&d.svi[4000].ip)};
+VMIS.push(
+ {id:'v9',v:'exos',z:'Zona 5 · Extreme',t:'SummitStack: dos X440-G2, un solo switch',multiCon:1,con:'ACC1',noRing:true,
+  story:'ACC1 y ACC2 son Extreme <b>X440-G2-24t-10GE4</b>: se apilan con <b>SummitStack-V</b> usando los puertos 10G <code>27</code> y <code>28</code> como puertos de stack (alternos). Cablea en anillo: el 27 de uno al 28 del otro. ACC1 será el slot 1 (master) y ACC2 el slot 2 (backup). En el X440-G2 el soporte de stacking viene apagado: hay que activarlo y reiniciar cada uno antes de armar el stack.',
+  pre:FULL1,req:STKX,
+  cfg:D=>{preCfg(D.ACC1,{host:'ACC1',vlans:VV});preCfg(D.ACC2,{host:'ACC2',vlans:VV})},
+  goals:[{t:()=>'Dos cables en anillo entre los puertos 27 y 28 (Te0/3 y Te0/4) de los dos',ok:(D,e)=>xStack(e).ring},
+   {t:()=>'ACC1: enable stacking-support, save configuration y reboot',ok:D=>!!xs(D.ACC1).sup},
+   {t:()=>'ACC2 (mueve la consola): enable stacking-support, save configuration y reboot',ok:D=>!!xs(D.ACC2).sup},
+   {t:()=>'ACC1: enable stacking con easy setup (ACC1 slot 1 master, ACC2 slot 2 backup)',ok:(D,e)=>xStack(e).formed},
+   {t:()=>'Verifica con show stacking (anillo y los dos nodos Active) y guarda',ok:(D,e)=>!!D.ACC1.ran.stk&&xStack(e).formed&&D.ACC1.saved}],
+  hints:[()=>'Primero los dos cables de fibra en anillo. Luego, en cada switch: activar el soporte de stacking, guardar y reiniciar. Al final, desde el que será master: enable stacking y aceptas el easy setup.',
+   ()=>'Comandos: <code>enable stacking-support</code> → <code>save configuration</code> → <code>reboot</code> (y) en los dos. Después, solo en ACC1: <code>enable stacking</code> (y) y <code>show stacking</code>. El easy setup elige slots, MAC del stack, master y backup, y reinicia el stack.',
+   ()=>'<b>ACC1:</b>'+code(['enable stacking-support','save configuration','reboot','y'])+'<b>ACC2</b> (mueve el cable de consola):'+code(['enable stacking-support','save configuration','reboot','y'])+'<b>ACC1:</b>'+code(['enable stacking','y','show stacking','save configuration'])],
+  done:'ACC1 y ACC2 ya son un stack: slot 1 master y slot 2 backup, en anillo. Si se cae uno, el otro sigue y un cable cortado no rompe el stack.'},
+ {id:'v10',v:'exos',z:'Zona 5 · Extreme',t:'MLAG: dos cores activos',multiCon:1,con:'CORE',noRing:true,
+  story:'El core Extreme usa <b>MLAG</b>: CORE y CORE2 siguen siendo dos switches, coordinados por el <b>ISC</b> (Inter-Switch Connection). ISC = LAG de los puertos <code>27</code> y <code>28</code> con la VLAN <code>isc</code> (tag 4000): 10.0.0.1/30 en CORE y .2 en CORE2. ACC1 baja con un cable a cada core (puerto <code>25</code> de los dos): ahí va el <b>MLAG id 1</b>, con LACP y la misma <code>lacp-mac</code> en los dos. VENTAS y RRHH van por el MLAG y por el ISC. Gateway de VENTAS: VRRP 192.168.10.1 (vrid 10), CORE con prioridad 200.',
+  pre:[],req:MLX,
+  cfg:D=>{preCfg(D.CORE,{host:'CORE',vlans:VV,svi:{10:['192.168.10.2',24]}});preCfg(D.CORE2,{host:'CORE2',vlans:VV,svi:{10:['192.168.10.3',24]}});preCfg(D.ACC1,{host:'ACC1',vlans:VV});D.CORE.iprt=1;D.CORE2.iprt=1},
+  goals:[{t:()=>'ISC: LAG 27-28 con LACP, VLAN isc (tag 4000) etiquetada y con IP en los dos',ok:both(iscOk)},
+   {t:()=>'Peer MLAG en los dos, cada uno apuntando a la IP isc del otro, con la misma lacp-mac',ok:(D,e)=>{const p=d=>Object.values(xm(d).peers)[0];return mlagState(e).peer&&!!p(D.CORE).lacp&&p(D.CORE).lacp===p(D.CORE2).lacp}},
+   {t:()=>'Puerto 25 con LACP y MLAG id 1 en los dos',ok:both(d=>{const L=d.lags[25],p=xm(d).ports['Te0/1'];return!!(L&&L.lacp&&p&&p.id===1)})},
+   {t:()=>'VENTAS y RRHH etiquetadas en el MLAG (25) y en el ISC (27) de los dos',ok:both(d=>[25,27].every(n=>d.lags[n]&&d.lags[n].mode==='trunk'&&[10,20].every(v=>(d.lags[n].allowed||[]).includes(v))))},
+   {t:()=>'VRRP vrid 10 con 192.168.10.1 activo en VENTAS de los dos; CORE con prioridad 200',ok:D=>{const a=xv(D.CORE)[10],b=xv(D.CORE2)[10];return!!(a&&b&&a.en&&b.en&&a.vrid===10&&b.vrid===10&&a.ips.includes('192.168.10.1')&&b.ips.includes('192.168.10.1')&&a.prio===200)}},
+   {t:()=>'Guarda los dos y verifica con show mlag peer (Checkpoint Status Up)',ok:(D,e)=>D.CORE.saved&&D.CORE2.saved&&!!(D.CORE.ran.mlag||D.CORE2.ran.mlag)&&mlagState(e).peer}],
+  hints:[()=>'Cuatro cables: dos fibras de ISC (Te0/3 y Te0/4 entre los cores) y un uplink de ACC1 a cada core. Configura CORE, mueve la consola y configura CORE2: cambian la IP isc (.2), el peer (CORE) y la prioridad de VRRP (déjala en 100).',
+   ()=>'Orden en cada core: LAG del ISC → VLAN isc con IP → <code>create mlag peer</code> + <code>ipaddress</code> + <code>lacp-mac</code> → LAG del puerto 25 → <code>enable mlag port 25 peer … id 1</code> → VLAN en el 25 y en el 27 → VRRP → save configuration.',
+   ()=>'<b>CORE</b> (en CORE2: <code>ipaddress 10.0.0.2/30</code>, <code>create mlag peer CORE</code> con <code>ipaddress 10.0.0.1</code>, y sin la línea de priority):'+code(['enable sharing 27 grouping 27-28 lacp','create vlan isc tag 4000','configure vlan isc add ports 27 tagged','configure vlan isc ipaddress 10.0.0.1/30','create mlag peer CORE2','configure mlag peer CORE2 ipaddress 10.0.0.2','configure mlag peer CORE2 lacp-mac 00:11:22:33:44:55','enable sharing 25 grouping 25 lacp','enable mlag port 25 peer CORE2 id 1','configure vlan VENTAS add ports 25,27 tagged','configure vlan RRHH add ports 25,27 tagged','create vrrp vlan VENTAS vrid 10','configure vrrp vlan VENTAS vrid 10 add 192.168.10.1','configure vrrp vlan VENTAS vrid 10 priority 200','enable vrrp vlan VENTAS vrid 10','save configuration','show mlag peer'])],
+  done:'MLAG listo: dos cores independientes, ACC1 con un LAG a los dos y el gateway de VENTAS respondiendo con VRRP. Puedes actualizar un core a la vez sin cortar el piso.'});
 /* Extreme (EXOS y VOSS): pistas, solución y textos de las metas sin tocar los de los otros fabricantes */
 const XOSV=v=>v==='exos'||v==='voss';
 const XMAP={exos:'En este switch Gi0/N es el puerto N y Te0/N es el 24+N (Te0/1 = 25).',voss:'En este switch Gi0/N es el puerto 1/N y Te0/N es el 1/(24+N) (Te0/1 = 1/25).'};
