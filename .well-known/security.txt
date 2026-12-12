@@ -1,0 +1,4 @@
+Contact: mailto:packetpathacademy@gmail.com
+Expires: 2027-12-12T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://packetpath.com.mx/.well-known/security.txt
