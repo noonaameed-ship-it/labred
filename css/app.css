@@ -1768,3 +1768,26 @@ table.vend{display:table;gap:0}
 /* sombras que avisan que la tabla se desliza */
 .tscroll,.cs.wide{background:linear-gradient(to right,var(--paper) 30%,transparent) left/28px 100% no-repeat local,linear-gradient(to left,var(--paper) 30%,transparent) right/28px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.2),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.2),transparent) right/12px 100% no-repeat scroll}
 .shfoot span:first-child{flex:none;white-space:nowrap}
+
+/* Por qué PacketPath: dolores y comparación */
+.lpain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0 26px}
+.lpc{padding:18px 18px 16px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.lpc b{display:block;font-size:1.02rem;line-height:1.35;margin-bottom:8px}
+.lpc p{margin:0;color:var(--mut);font-size:.95rem;line-height:1.5}
+.lcmpw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--paper);-webkit-overflow-scrolling:touch}
+.lcmp{width:100%;min-width:640px;border-collapse:collapse;font-size:.93rem}
+.lcmp caption{text-align:left;padding:14px 16px 4px;font-weight:700}
+.lcmp th,.lcmp td{padding:11px 12px;border-top:1px solid var(--line);text-align:center;vertical-align:top}
+.lcmp thead th{border-top:0;font-size:.85rem;color:var(--mut);font-weight:600}
+.lcmp tbody th{text-align:left;font-weight:600;white-space:nowrap}
+.lcmp .lme{background:color-mix(in srgb,var(--g1) 10%,transparent)}
+.lcmp thead .lme{color:var(--ink);font-weight:800}
+.lck{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:800;font-size:.85rem}
+.lck.s{background:color-mix(in srgb,var(--g1) 22%,transparent);color:var(--g2)}
+.lck.n{color:var(--mut)}
+.lck.\~{background:color-mix(in srgb,#f5a524 22%,transparent);color:#b26b00}
+.lcmp small{display:block;margin-top:4px;color:var(--mut);font-size:.78rem;line-height:1.35}
+.lnote{margin:14px 2px 0;color:var(--mut);font-size:.9rem;max-width:72ch}
+@media(max-width:720px){.lpain{grid-template-columns:1fr}}
+.lcmp tbody th,.lcmp thead th:first-child{position:sticky;left:0;background:var(--paper);z-index:1}
+@media(max-width:720px){.lcmp{min-width:560px;font-size:.88rem}.lcmp tbody th{white-space:normal;min-width:104px}}
