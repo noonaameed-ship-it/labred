@@ -2424,7 +2424,7 @@ function landingHtml(formBox){
   <p class="llead">Lecciones cortas, <b>labs en consola de 4 fabricantes</b> y un <b>cuarto de telecom en 3D</b>. Empiezas desde cero y terminas con <b>certificados verificables</b>.</p>
   <div class="lcta"><a class="lbtn" href="#juego-consola">Prueba una consola ya</a><a class="lbtn2" href="#lreg" data-go="signup">Crear cuenta gratis</a></div>
   <p class="lcta2">Sin cuenta y sin instalar nada · <button type="button" class="lvidbtn">▶ Ver video de 33 s</button></p>
-  <div class="lstats" aria-label="Contenido disponible"><div><b data-n="${nL}">${red?nL:1}</b><span>lecciones</span></div><div><b data-n="${nB}">${red?nB:1}</b><span>labs</span></div><div><b data-n="4">${red?4:1}</b><span>fabricantes</span></div><div><b data-n="${nZ}">${red?nZ:1}</b><span>certificados</span></div></div></div>
+  <div class="lstats" aria-label="Contenido disponible"><div><b data-n="${nL}">${red?nL:1}</b><span>lecciones</span></div><div><b data-n="${nB}">${red?nB:1}</b><span>labs</span></div><div><b data-n="4">${red?4:1}</b><span>fabricantes</span></div><div><b data-n="${nZ}">${red?nZ:1}</b><span>certificados</span></div></div><p class="llive" hidden><i aria-hidden="true"></i><span></span></p></div>
   <figure class="lwin" aria-label="Así se ve un lab: topología, consola y tareas">
    <div class="lwbar"><i></i><i></i><i></i><span>PacketPath · Lab 3.1 · Trunk entre switches</span><em>Cisco IOS</em></div>
    <div class="lwbody">
@@ -2494,6 +2494,8 @@ function landingWire(v){
   const t=tabs[i];if(ink&&t){ink.style.width=t.offsetWidth+'px';ink.style.transform=`translateX(${t.offsetLeft}px)`}};
  const sched=()=>{clearTimeout(tm);if(auto)tm=setTimeout(()=>{if(document.body.contains(v)&&v.querySelector('.lpane'))show((cur+1)%tabs.length),sched()},8000)};
  tabs.forEach((t,i)=>{t.addEventListener('click',()=>{auto=false;clearTimeout(tm);show(i)});t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();auto=false;const n=(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length;tabs[n].focus();show(n)}})});
+ // contador en vivo: totales reales desde Supabase; si no hay datos suficientes no se muestra
+ {const lv=v.querySelector('.llive');if(lv&&sb){sb.rpc('public_stats').then(({data:d,error})=>{if(error||!d||!(d.alumnos>=10))return;const f=n=>Number(n).toLocaleString('es-MX'),p=[];if(d.activos>0)p.push(`<b>${f(d.activos)}</b> ${d.activos==1?'alumno practicó':'alumnos practicaron'} esta semana`);p.push(`<b>${f(d.alumnos)}</b> alumnos registrados`);if(d.certs>0)p.push(`<b>${f(d.certs)}</b> certificados obtenidos`);lv.querySelector('span').innerHTML=p.join(' · ');lv.hidden=false}).catch(()=>{})}}
  // ventana de lab de la portada: escribe comandos, marca tareas y enciende el trunk
  {const W=v.querySelector('.lwin');if(W){const con=W.querySelector('.lwcon'),red=matchMedia('(prefers-reduced-motion: reduce)').matches,E2=x=>x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
   const S=[['ACC1#','configure terminal'],['ACC1(config)#','vlan 10'],['ACC1(config-vlan)#','name VENTAS',0],['ACC1(config)#','interface gi1/0/24'],['ACC1(config-if)#','switchport mode trunk',1],['ACC1#','show interfaces trunk'],['','Port      Mode  Status    Native vlan'],['','Gi1/0/24  on    trunking  1'],['tut','✔ Trunk arriba: la VLAN 10 ya cruza al CORE',2]];
