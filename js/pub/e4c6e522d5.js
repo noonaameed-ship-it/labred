@@ -1,0 +1,1 @@
+addEventListener('DOMContentLoaded',()=>{try{window.hydrateEj&&hydrateEj(document.querySelector('.pubart'))}catch(e){}})

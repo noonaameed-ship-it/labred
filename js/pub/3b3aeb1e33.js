@@ -1,0 +1,1 @@
+const q=document.getElementById('q'),rows=[...document.querySelectorAll('#t tbody tr')];q.addEventListener('input',()=>{const s=q.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');rows.forEach(r=>{r.hidden=s&&!r.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(s)})})

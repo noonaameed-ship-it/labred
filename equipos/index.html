@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com https://xjqusoxqtwawvzuzndho.supabase.co wss://xjqusoxqtwawvzuzndho.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-<script>/* Siempre por HTTPS y nunca dentro de un marco de otro sitio */(function(){var h=location.hostname;if(location.protocol==='http:'&&/(^|.)packetpath.com.mx$/.test(h)){location.replace('https:'+location.href.slice(5));return}if(window.top!==window.self&&/(^|.)packetpath.com.mx$/.test(h)){try{window.top.location=window.location.href}catch(e){document.documentElement.style.display='none'}}})();</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com https://xjqusoxqtwawvzuzndho.supabase.co wss://xjqusoxqtwawvzuzndho.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script src="/js/boot.js?v=202612121907"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PacketPath para escuelas y empresas: forma a tu grupo en redes | PacketPath</title>
@@ -21,10 +21,10 @@
 <link rel="apple-touch-icon" href="/img/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=202612121146">
-<link rel="stylesheet" href="/css/public.css?v=202612121146">
-<script>try{var t=localStorage.getItem('labred_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="/css/eqdeck.css?v=202612121146"><link rel="stylesheet" href="/css/pstage.css?v=202612121146">
+<link rel="stylesheet" href="/css/app.css?v=202612121907">
+<link rel="stylesheet" href="/css/public.css?v=202612121907">
+
+<link rel="stylesheet" href="/css/eqdeck.css?v=202612121907"><link rel="stylesheet" href="/css/pstage.css?v=202612121907">
 </head>
 <body class="pub">
 <header class="pubtop"><a class="publogo" href="/" aria-label="PacketPath, inicio"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1d24"/><path d="M8 24V17.5Q8 13 12.5 13H19.5Q24 13 24 8.5" fill="none" stroke="#33d17f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="24" r="3.2" fill="#33d17f"/><circle cx="24" cy="8" r="3.2" fill="#33d17f"/><rect x="13.5" y="10.5" width="5" height="5" rx="1.2" fill="#f5b300"/></svg><span>Packet<b>Path</b></span></a>
@@ -94,11 +94,7 @@
 </div></main>
 <footer class="pubfoot"><div><b>PacketPath</b> · practica redes como si ya trabajaras en ello: fundamentos, VLAN, subredes, Spanning Tree, ruteo, seguridad del acceso y Wi-Fi empresarial con labs de consola en Cisco, Aruba, Juniper y Extreme. Gratis y en español.</div>
 <nav aria-label="Más"><a href="/aprende/">Temario</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a href="/equipos/">Escuelas y empresas</a><a href="/#ayuda">Ayuda</a><a href="/#privacidad">Privacidad</a></nav><nav aria-label="Contacto y redes" class="psoc"><a href="https://www.instagram.com/packetpathacademy/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@packetpathacademy" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/packetpath/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:packetpathacademy@gmail.com">packetpathacademy@gmail.com</a></nav></footer>
-<script src="/js/eqdeck.js?v=202612121146" defer></script><script src="/js/pstage.js?v=202612121146" defer></script><script>(function(){var f=document.getElementById('lf'),m=document.getElementById('lfm');f.addEventListener('submit',function(e){e.preventDefault();if(f.website.value)return;
-var d={name:f.name.value.trim(),org:f.org.value.trim(),kind:f.kind.value,size:f.size.value.trim()||null,contact:f.contact.value.trim(),message:f.message.value.trim()||null};
-if(d.name.length<2||d.org.length<2||d.contact.length<5){m.textContent='Completa tu nombre, tu escuela o empresa y un correo o WhatsApp.';return}
-var b=f.querySelector('button');b.disabled=true;m.textContent='Enviando…';
-fetch("https://xjqusoxqtwawvzuzndho.supabase.co/rest/v1/leads",{method:'POST',headers:{'apikey':"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhqcXVzb3hxdHdhd3Z6dXpuZGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI5NjExNDMsImV4cCI6MjA3ODUzNzE0M30.yzuLjQLqU4oZwEHjT9F5DxRqJkE_VeDj8h7CtR_RhNk",'Authorization':'Bearer '+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhqcXVzb3hxdHdhd3Z6dXpuZGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI5NjExNDMsImV4cCI6MjA3ODUzNzE0M30.yzuLjQLqU4oZwEHjT9F5DxRqJkE_VeDj8h7CtR_RhNk",'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw r;f.innerHTML='<p><b>¡Listo, recibimos tu mensaje!</b></p><p>Te escribimos pronto al contacto que dejaste.</p>'}).catch(function(){b.disabled=false;m.textContent='No se pudo enviar. Intenta de nuevo en un momento.'})})})();</script>
+<script src="/js/eqdeck.js?v=202612121907" defer></script><script src="/js/pstage.js?v=202612121907" defer></script><script src="/js/pub/b68e68ef48.js"></script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2634746b1fbb4860bf17ca12e2ed624f"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -1,0 +1,2 @@
+/* Etiqueta las celdas de las tablas .stack con su encabezado (vista de celular). */
+(()=>{let q=0;const f=()=>{q=0;for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(f)}).observe(document,{childList:true,subtree:true})})()

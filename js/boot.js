@@ -1,0 +1,3 @@
+/* Se carga primero: siempre por HTTPS, nunca dentro de un marco ajeno, y aplica el tema guardado. */
+/* Siempre por HTTPS y nunca dentro de un marco de otro sitio */(function(){var h=location.hostname;if(location.protocol==='http:'&&/(^|\.)packetpath\.com\.mx$/.test(h)){location.replace('https:'+location.href.slice(5));return}if(window.top!==window.self&&/(^|\.)packetpath\.com\.mx$/.test(h)){try{window.top.location=window.location.href}catch(e){document.documentElement.style.display='none'}}})();
+try{var t=localStorage.getItem('labred_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}

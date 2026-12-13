@@ -36,8 +36,8 @@ function page({ title, desc, url, body, cur, ld, extraHead = '', scripts = '' })
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com https://xjqusoxqtwawvzuzndho.supabase.co wss://xjqusoxqtwawvzuzndho.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-<script>/* Siempre por HTTPS y nunca dentro de un marco de otro sitio */(function(){var h=location.hostname;if(location.protocol==='http:'&&/(^|\.)packetpath\.com\.mx$/.test(h)){location.replace('https:'+location.href.slice(5));return}if(window.top!==window.self&&/(^|\.)packetpath\.com\.mx$/.test(h)){try{window.top.location=window.location.href}catch(e){document.documentElement.style.display='none'}}})();</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com https://xjqusoxqtwawvzuzndho.supabase.co wss://xjqusoxqtwawvzuzndho.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script src="/js/boot.js?v=${V}"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
@@ -57,7 +57,7 @@ function page({ title, desc, url, body, cur, ld, extraHead = '', scripts = '' })
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css?v=${V}">
 <link rel="stylesheet" href="/css/public.css?v=${V}">
-<script>try{var t=localStorage.getItem('labred_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}${extraHead}
 </head>
 <body class="pub">
@@ -71,7 +71,14 @@ ${scripts}
 `}
 const ORG = { '@type': 'Organization', name: 'PacketPath', url: SITE + '/' };
 const crumbsLD = list => ({ '@type': 'BreadcrumbList', itemListElement: list.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) });
-const write = (rel, html) => { const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html) };
+// Sin código dentro de las páginas: cada <script> en línea se guarda como archivo en js/pub/ (la CSP no permite 'unsafe-inline').
+const crypto = require('crypto');
+const extern = html => html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
+  const h = crypto.createHash('sha1').update(code).digest('hex').slice(0, 10), rel = `js/pub/${h}.js`, f = path.join(ROOT, rel);
+  fs.mkdirSync(path.dirname(f), { recursive: true }); if (!fs.existsSync(f)) fs.writeFileSync(f, code);
+  return `<script src="/${rel}"></script>`;
+});
+const write = (rel, html) => { if (rel.endsWith('.html')) html = extern(html); const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html) };
 
 /* ---------- lección ---------- */
 function lessonHTML(L, k) {

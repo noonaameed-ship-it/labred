@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com https://xjqusoxqtwawvzuzndho.supabase.co wss://xjqusoxqtwawvzuzndho.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-<script>/* Siempre por HTTPS y nunca dentro de un marco de otro sitio */(function(){var h=location.hostname;if(location.protocol==='http:'&&/(^|.)packetpath.com.mx$/.test(h)){location.replace('https:'+location.href.slice(5));return}if(window.top!==window.self&&/(^|.)packetpath.com.mx$/.test(h)){try{window.top.location=window.location.href}catch(e){document.documentElement.style.display='none'}}})();</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com https://xjqusoxqtwawvzuzndho.supabase.co wss://xjqusoxqtwawvzuzndho.supabase.co; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script src="/js/boot.js?v=202612121907"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de subredes IPv4 | PacketPath</title>
@@ -21,9 +21,9 @@
 <link rel="apple-touch-icon" href="/img/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=202612121146">
-<link rel="stylesheet" href="/css/public.css?v=202612121146">
-<script>try{var t=localStorage.getItem('labred_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/css/app.css?v=202612121907">
+<link rel="stylesheet" href="/css/public.css?v=202612121907">
+
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Calculadora de subredes IPv4","description":"Escribe una IP y su prefijo: te da la red, el broadcast, la máscara, el rango de hosts y cuántos caben, con la explicación paso a paso.","applicationCategory":"EducationalApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":"es","url":"https://packetpath.com.mx/herramientas/calculadora-subredes/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Herramientas","item":"https://packetpath.com.mx/herramientas/"},{"@type":"ListItem","position":2,"name":"Calculadora de subredes IPv4","item":"https://packetpath.com.mx/herramientas/calculadora-subredes/"}]}]}</script>
 </head>
 <body class="pub">
@@ -36,14 +36,7 @@
 <aside class="pubcard"><h2>¿Quieres dominarlo?</h2><p>En PacketPath lo practicas con retos de tiempo, labs en consola y certificaciones por zona. Gratis.</p><p class="pubbtns"><a class="btnl" href="/">Empezar gratis</a><a class="btn" href="/juegos/">Jugar el sprint de subredes</a></p></aside></div></main>
 <footer class="pubfoot"><div><b>PacketPath</b> · practica redes como si ya trabajaras en ello: fundamentos, VLAN, subredes, Spanning Tree, ruteo, seguridad del acceso y Wi-Fi empresarial con labs de consola en Cisco, Aruba, Juniper y Extreme. Gratis y en español.</div>
 <nav aria-label="Más"><a href="/aprende/">Temario</a><a href="/juegos/">Juegos</a><a href="/herramientas/">Herramientas</a><a href="/equipos/">Escuelas y empresas</a><a href="/#ayuda">Ayuda</a><a href="/#privacidad">Privacidad</a></nav><nav aria-label="Contacto y redes" class="psoc"><a href="https://www.instagram.com/packetpathacademy/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@packetpathacademy" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/packetpath/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:packetpathacademy@gmail.com">packetpathacademy@gmail.com</a></nav></footer>
-<script>const ip2n=s=>{const p=String(s).trim().split('.');if(p.length!==4||p.some(x=>!/^\d{1,3}$/.test(x)||+x>255))return null;return p.reduce((a,x)=>a*256+(+x),0)},n2ip=n=>[24,16,8,0].map(s=>Math.floor(n/2**s)%256).join('.'),mask=l=>l===0?0:(2**32-2**(32-l)),bin=n=>[24,16,8,0].map(s=>(Math.floor(n/2**s)%256).toString(2).padStart(8,'0')).join('.');
-const f=document.getElementById('f'),out=document.getElementById('out'),err=document.getElementById('err');
-function calc(){const n=ip2n(document.getElementById('ip').value),l=+document.getElementById('pl').value;err.textContent='';if(n===null){err.textContent='Escribe una IP válida, por ejemplo 192.168.10.77';out.innerHTML='';return}
-const m=mask(l),net=n-(n%2**(32-l)),bc=net+2**(32-l)-1,tot=2**(32-l),hosts=l>=31?(l===31?2:1):tot-2,first=l>=31?net:net+1,last=l>=31?bc:bc-1;
-const rows=[['Red',n2ip(net)+'/'+l],['Máscara',n2ip(m)],['Wildcard',n2ip(2**32-1-m)],['Broadcast',l>=31?'—':n2ip(bc)],['Primer host',n2ip(first)],['Último host',n2ip(last)],['Hosts útiles',hosts.toLocaleString('es')+(l===31?' (enlace punto a punto, RFC 3021)':l===32?' (una sola dirección)':'')],['Direcciones en el bloque',tot.toLocaleString('es')]];
-out.innerHTML='<table class="tooltab">'+rows.map(r=>'<tr><th>'+r[0]+'</th><td><code>'+r[1]+'</code></td></tr>').join('')+'</table><p class="small">En binario (la parte de red en color):</p><pre class="binview">'+[['IP',n],['Máscara',m]].map(([t,v])=>{const b=bin(v).replace(/\./g,'');let s='',i=0;for(const c of b){s+=(i<l?'<b>'+c+'</b>':c)+((i%8===7&&i<31)?'.':'');i++}return t.padEnd(8)+s}).join('\n')+'</pre>'}
-f.addEventListener('submit',e=>{e.preventDefault();calc()});calc();
-</script>
+<script src="/js/pub/dc66f09594.js"></script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2634746b1fbb4860bf17ca12e2ed624f"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
