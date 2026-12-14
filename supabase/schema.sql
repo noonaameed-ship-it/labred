@@ -1126,3 +1126,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.public_stats() from public;
 grant execute on function public.public_stats() to anon, authenticated;
+create unique index if not exists cert_requests_una_pendiente on public.cert_requests (student_id, module) where status = 'pendiente';
+grant select, insert on public.cert_requests to authenticated;
+grant update (status, decided_at) on public.cert_requests to authenticated;
+notify pgrst, 'reload schema';
